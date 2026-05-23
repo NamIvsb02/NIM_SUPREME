@@ -1,0 +1,8 @@
+.game-page {
+  min-height: 100vh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgb(212, 232, 212);
+}
