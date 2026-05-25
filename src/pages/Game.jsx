@@ -40,7 +40,7 @@ export default function Game() {
             borderColor: "rgba(255,255,255,0.6)",
           }}
         >
-          <GameBoard heaps={game.heaps} selectedHeap={game.selectedHeap} selectedCount={game.selectedCount} onStoneClick={game.toggleStone} />
+          <GameBoard heaps={game.heaps} selectedHeap={game.selectedHeap} selectedStones={game.selectedStones} onStoneClick={game.toggleStone} />{" "}
         </div>
       </section>
 

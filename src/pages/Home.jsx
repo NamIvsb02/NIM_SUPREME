@@ -13,7 +13,7 @@ export default function Home() {
         <MenuGrid className="p-36" />
         <footer className="mt-12 pb-8">
           <p className="text-xs text-center" style={{ color: "var(--color-on-surface-variant)", opacity: 0.45 }}>
-            Designed for Focus • Nim Strategic Version 1.0.4
+            Designed for Focus • Nim Supreme Version 1.0.4
           </p>
         </footer>
       </div>

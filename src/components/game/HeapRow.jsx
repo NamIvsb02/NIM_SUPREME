@@ -1,8 +1,6 @@
 import Stone from "./Stone";
 
-export default function HeapRow({ heapIdx, count, selectedHeap, selectedCount, onToggleStone }) {
-  const selectionStart = selectedHeap === heapIdx ? count - selectedCount : count;
-
+export default function HeapRow({ heapIdx, count, selectedHeap, selectedStones, onToggleStone }) {
   return (
     <div className="flex gap-6 justify-center flex-wrap animate-fade-in-up" style={{ animationDelay: `${heapIdx * 80}ms` }}>
       {count === 0 ? (
@@ -18,7 +16,7 @@ export default function HeapRow({ heapIdx, count, selectedHeap, selectedCount, o
         </div>
       ) : (
         Array.from({ length: count }, (_, stoneIdx) => {
-          const isSelected = selectedHeap === heapIdx && stoneIdx >= selectionStart;
+          const isSelected = selectedHeap === heapIdx && selectedStones.has(stoneIdx);
           return <Stone key={stoneIdx} selected={isSelected} onClick={() => onToggleStone(heapIdx, stoneIdx)} />;
         })
       )}

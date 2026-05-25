@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import Button from "../common/Button";
 
 const navItems = [
   { icon: "videogame_asset", label: "Current Game", path: "/game" },
@@ -85,13 +86,9 @@ export default function Sidebar({ timer, difficulty = "Grandmaster", onRestart, 
             Undo Move
           </button>
         )}
-        <button
-          onClick={onRestart}
-          className="w-full py-4 rounded-full text-sm font-bold text-white transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
-          style={{ background: "var(--color-primary)", boxShadow: "0 8px 24px rgba(74,101,73,0.25)" }}
-        >
+        <Button variant="primary" onClick={onRestart}>
           Restart Match
-        </button>
+        </Button>
       </div>
     </aside>
   );

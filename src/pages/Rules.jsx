@@ -1,7 +1,7 @@
 import Navbar from "../components/layout/Navbar";
 import BackgroundEffects from "../components/layout/BackgroundEffects";
+import Button from "../components/common/Button";
 import { rules, proTip } from "../data/rules";
-import { Link } from "react-router-dom";
 
 export default function Rules() {
   return (
@@ -16,19 +16,9 @@ export default function Rules() {
             <div className="md:col-span-5 flex flex-col gap-6">
               <div
                 className="rounded-2xl p-8 flex flex-col items-center justify-center relative overflow-hidden"
-                style={{
-                  background: "rgba(255,255,255,0.8)",
-                  border: "1px solid rgba(0,0,0,0.05)",
-                  minHeight: "280px",
-                }}
+                style={{ background: "rgba(255,255,255,0.8)", border: "1px solid rgba(0,0,0,0.05)", minHeight: "280px" }}
               >
-                <div
-                  className="absolute inset-0 opacity-10"
-                  style={{
-                    backgroundImage: "radial-gradient(#4a6549 1px, transparent 1px)",
-                    backgroundSize: "20px 20px",
-                  }}
-                />
+                <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(#4a6549 1px, transparent 1px)", backgroundSize: "20px 20px" }} />
                 <div className="flex flex-col gap-4 z-10">
                   <div className="flex gap-3">
                     {[1, 2, 3].map((i) => (
@@ -48,13 +38,7 @@ export default function Rules() {
                 </p>
               </div>
 
-              <div
-                className="rounded-2xl p-6"
-                style={{
-                  background: "rgba(210,230,237,0.3)",
-                  border: "1px solid rgba(195,200,191,0.15)",
-                }}
-              >
+              <div className="rounded-2xl p-6" style={{ background: "rgba(210,230,237,0.3)", border: "1px solid rgba(195,200,191,0.15)" }}>
                 <h3 className="text-xl font-semibold mb-2" style={{ color: "var(--color-on-secondary-container)" }}>
                   Pro Tip
                 </h3>
@@ -64,21 +48,9 @@ export default function Rules() {
 
             {/* Cột phải */}
             <div className="md:col-span-7">
-              <div
-                className="rounded-2xl p-10"
-                style={{
-                  background: "rgba(255,255,255,0.8)",
-                  border: "1px solid rgba(0,0,0,0.05)",
-                }}
-              >
+              <div className="rounded-2xl p-10" style={{ background: "rgba(255,255,255,0.8)", border: "1px solid rgba(0,0,0,0.05)" }}>
                 <div className="mb-8">
-                  <span
-                    className="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-4"
-                    style={{
-                      background: "rgba(139,168,136,0.15)",
-                      color: "var(--color-primary)",
-                    }}
-                  >
+                  <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-4" style={{ background: "rgba(139,168,136,0.15)", color: "var(--color-primary)" }}>
                     GUIDE
                   </span>
                   <h1 className="text-5xl font-bold tracking-tight" style={{ color: "var(--color-on-surface)" }}>
@@ -103,26 +75,12 @@ export default function Rules() {
                 </div>
 
                 <div className="mt-10 pt-8 flex gap-4 flex-wrap" style={{ borderTop: "1px solid rgba(195,200,191,0.3)" }}>
-                  <Link
-                    to="/game"
-                    className="px-10 py-4 rounded-full text-sm font-bold text-white transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
-                    style={{
-                      background: "var(--color-primary)",
-                      boxShadow: "0 8px 24px rgba(74,101,73,0.3)",
-                    }}
-                  >
+                  <Button to="/game" variant="primary" className="px-10 font-bold">
                     Start New Match
-                  </Link>
-                  <Link
-                    to="/"
-                    className="px-8 py-4 rounded-full text-sm font-semibold transition-all duration-200"
-                    style={{
-                      background: "var(--color-surface-container-highest)",
-                      color: "var(--color-on-surface-variant)",
-                    }}
-                  >
+                  </Button>
+                  <Button to="/" variant="secondary">
                     Back to Menu
-                  </Link>
+                  </Button>
                 </div>
               </div>
 
@@ -131,14 +89,7 @@ export default function Rules() {
                   { icon: "group", label: "2 Players" },
                   { icon: "schedule", label: "5–10 Mins" },
                 ].map(({ icon, label }) => (
-                  <div
-                    key={label}
-                    className="rounded-2xl p-6 text-center"
-                    style={{
-                      background: "rgba(255,255,255,0.8)",
-                      border: "1px solid rgba(0,0,0,0.05)",
-                    }}
-                  >
+                  <div key={label} className="rounded-2xl p-6 text-center" style={{ background: "rgba(255,255,255,0.8)", border: "1px solid rgba(0,0,0,0.05)" }}>
                     <span className="material-symbols-outlined block mb-2" style={{ fontSize: "32px", color: "var(--color-secondary)" }}>
                       {icon}
                     </span>
