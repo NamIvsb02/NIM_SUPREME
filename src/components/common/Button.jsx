@@ -5,7 +5,6 @@ export default function Button({ children, variant = "primary", to, className = 
     primary: {
       background: "var(--color-primary)",
       color: "white",
-      boxShadow: "0 8px 24px rgba(74,101,73,0.3)",
     },
     secondary: {
       background: "var(--color-surface-container)",

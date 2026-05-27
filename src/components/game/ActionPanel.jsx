@@ -7,10 +7,11 @@ export default function ActionPanel({ selectedCount, onConfirm, onUndo, canUndo,
   return (
     <div className="fixed bottom-8 left-72 right-0 flex items-center justify-between px-10">
       {/* Undo */}
-      <Button variant="secondary" className="flex items-center gap-2 px-6 disabled:opacity-40 disabled:cursor-not-allowed" onClick={onUndo} disabled={!canUndo || disabled}>
+      {/* <Button variant="secondary" className="flex items-center gap-2 px-6 disabled:opacity-40 disabled:cursor-not-allowed" onClick={onUndo} disabled={!canUndo || disabled}>
         <span className="material-symbols-outlined text-lg">undo</span>
         Undo Move
-      </Button>
+      </Button> */}
+      <div></div>
 
       {/* Confirm */}
       <div
@@ -32,7 +33,12 @@ export default function ActionPanel({ selectedCount, onConfirm, onUndo, canUndo,
       </div>
 
       {/* Exit */}
-      <Button variant="danger" className="flex items-center gap-2 px-6" onClick={() => navigate("/")}>
+      <Button
+        style={{ marginRight: "50px", background: "rgba(255,218,214,0.4)", color: "var(--color-on-error-container)", padding: 20 }}
+        variant="danger"
+        className="flex items-center gap-2"
+        onClick={() => navigate("/")}
+      >
         <span className="material-symbols-outlined text-lg">logout</span>
         Exit Game
       </Button>

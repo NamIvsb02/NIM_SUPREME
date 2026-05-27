@@ -11,9 +11,9 @@ export default function Home() {
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen">
         <HeroSection />
         <MenuGrid className="p-36" />
-        <footer className="mt-12 pb-8">
-          <p className="text-xs text-center" style={{ color: "var(--color-on-surface-variant)", opacity: 0.45 }}>
-            Designed for Focus • Nim Supreme Version 1.0.4
+        <footer style={{ marginTop: "50px" }}>
+          <p className="text-xs text-center" style={{ color: "var(--color-on-surface-variant)", opacity: 0.55 }}>
+            Designed for Focus • Nim Supreme Version 1.4.5
           </p>
         </footer>
       </div>

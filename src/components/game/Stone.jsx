@@ -13,7 +13,6 @@ export default function Stone({ selected, onClick, disabled }) {
       style={{
         background: selected ? "var(--color-primary)" : "var(--color-primary-container)",
         borderColor: selected ? "var(--color-on-primary-container)" : "rgba(74,101,73,0.2)",
-        boxShadow: selected ? "0 10px 20px rgba(74,101,73,0.3)" : "none",
       }}
     />
   );

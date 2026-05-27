@@ -54,11 +54,6 @@ export default function Navbar() {
 
       {/* Phải — Actions */}
       <div className="flex items-center gap-2 justify-end" style={{ margin: "0 20px 0 0" }}>
-        {location.pathname !== "/" && (
-          <Link to="/" className="text-sm font-semibold px-5 py-2 rounded-full transition-all duration-200" style={{ color: "var(--color-primary)", border: "1px solid rgba(74,101,73,0.2)" }}>
-            Back to Menu
-          </Link>
-        )}
         <button className="p-2 rounded-full" style={{ color: "var(--color-primary)" }}>
           <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
             settings

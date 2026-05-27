@@ -1,17 +1,24 @@
-import { GAME_PHASES, PLAYERS } from "../../constants/game";
+import { GAME_PHASES, PLAYERS, GAME_MODES } from "../../constants/game";
 
-export default function TurnIndicator({ currentPlayer, phase, winner }) {
+export default function TurnIndicator({ currentPlayer, phase, winner, isPvP }) {
   const getText = () => {
     if (phase === GAME_PHASES.GAMEOVER) {
+      if (isPvP) {
+        return winner === PLAYERS.PLAYER_1 ? "🎉 Player 1 Wins!" : "🎉 Player 2 Wins!";
+      }
       return winner === PLAYERS.PLAYER ? "🎉 You Win!" : "AI Wins";
     }
     if (phase === GAME_PHASES.THINKING) return "AI Thinking...";
+    if (isPvP) {
+      return currentPlayer === PLAYERS.PLAYER_1 ? "Player 1 Turn" : "Player 2 Turn";
+    }
     return "Your Turn";
   };
 
   const getDotColor = () => {
-    if (phase === GAME_PHASES.GAMEOVER) return winner === PLAYERS.PLAYER ? "var(--color-primary)" : "var(--color-error)";
+    if (phase === GAME_PHASES.GAMEOVER) return winner === PLAYERS.PLAYER || winner === PLAYERS.PLAYER_1 ? "var(--color-primary)" : "var(--color-error)";
     if (phase === GAME_PHASES.THINKING) return "var(--color-tertiary)";
+    if (isPvP && currentPlayer === PLAYERS.PLAYER_2) return "var(--color-secondary)";
     return "var(--color-primary)";
   };
 
@@ -26,7 +33,7 @@ export default function TurnIndicator({ currentPlayer, phase, winner }) {
           boxShadow: "0 4px 16px rgba(0,0,0,0.06)",
         }}
       >
-        <div className={` w-3 h-3 rounded-full ${phase === GAME_PHASES.THINKING ? "animate-pulse-soft" : "animate-pulse"}`} style={{ background: getDotColor(), margin: "0 0 0 10px" }} />
+        <div className={`w-3 h-3 rounded-full ${phase === GAME_PHASES.THINKING ? "animate-pulse-soft" : "animate-pulse"}`} style={{ background: getDotColor(), margin: "0 0 0 10px" }} />
         <span className={`text-xl font-semibold tracking-tight ${phase === GAME_PHASES.THINKING ? "animate-pulse-soft" : ""}`} style={{ padding: "5px 15px", color: "var(--color-on-surface)" }}>
           {getText()}
         </span>

@@ -38,7 +38,7 @@ export default function Rules() {
                 </p>
               </div>
 
-              <div className="rounded-2xl p-6" style={{ background: "rgba(210,230,237,0.3)", border: "1px solid rgba(195,200,191,0.15)" }}>
+              <div className="rounded-2xl" style={{ background: "rgba(210,230,237,0.3)", border: "1px solid rgba(195,200,191,0.15)", padding: "15px 10px 15px 10px" }}>
                 <h3 className="text-xl font-semibold mb-2" style={{ color: "var(--color-on-secondary-container)" }}>
                   Pro Tip
                 </h3>
@@ -47,13 +47,13 @@ export default function Rules() {
             </div>
 
             {/* Cột phải */}
-            <div className="md:col-span-7">
-              <div className="rounded-2xl p-10" style={{ background: "rgba(255,255,255,0.8)", border: "1px solid rgba(0,0,0,0.05)" }}>
+            <div className="md:col-span-7 ">
+              <div className="rounded-2xl" style={{ background: "rgba(255,255,255,0.8)", border: "1px solid rgba(0,0,0,0.05)", padding: "20px", margin: "0 0 5px 0" }}>
                 <div className="mb-8">
-                  <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-4" style={{ background: "rgba(139,168,136,0.15)", color: "var(--color-primary)" }}>
+                  <span className="inline-block rounded-full text-xs font-semibold mb-4" style={{ background: "rgba(139,168,136,0.15)", color: "var(--color-primary)", padding: "7px" }}>
                     GUIDE
                   </span>
-                  <h1 className="text-5xl font-bold tracking-tight" style={{ color: "var(--color-on-surface)" }}>
+                  <h1 className="text-5xl font-bold tracking-tight" style={{ color: "var(--color-on-surface)", margin: "0 0 15px 0" }}>
                     How to Play
                   </h1>
                 </div>
@@ -74,12 +74,11 @@ export default function Rules() {
                   ))}
                 </div>
 
-                <div className="mt-10 pt-8 flex gap-4 flex-wrap" style={{ borderTop: "1px solid rgba(195,200,191,0.3)" }}>
-                  <Button to="/game" variant="primary" className="px-10 font-bold">
-                    Start New Match
-                  </Button>
-                  <Button to="/" variant="secondary">
-                    Back to Menu
+                <div style={{ marginTop: "20px" }}>
+                  <Button to="/" variant="primary" className="flex items-center w-2/9">
+                    <span className="font-bold text-center" style={{ padding: "25px 12px" }}>
+                      Back to Menu
+                    </span>
                   </Button>
                 </div>
               </div>
