@@ -9,21 +9,31 @@ import TurnIndicator from "../components/game/TurnIndicator";
 import { useNimGame } from "../hooks/useNimGame";
 import { useTimer } from "../hooks/useTimer";
 import { useMatchHistoryContext } from "../context/MatchHistoryContext";
+import { useSavedGamesContext } from "../context/SavedGamesContext";
 import { GAME_PHASES, GAME_MODES, PLAYERS, INITIAL_HEAPS } from "../constants/game";
 
 export default function Game() {
   const location = useLocation();
-  const heaps = location.state?.heaps || INITIAL_HEAPS;
-  const mode = location.state?.mode || GAME_MODES.AI;
+  const navigate = useNavigate();
 
-  const game = useNimGame(heaps, mode);
+  const initialHeaps = location.state?.heaps || INITIAL_HEAPS;
+  const mode = location.state?.mode || GAME_MODES.AI;
+  const resumeId = location.state?.saveId || null;
+
+  const game = useNimGame(initialHeaps, mode);
   const timer = useTimer(game.phase !== GAME_PHASES.GAMEOVER);
   const { addMatch } = useMatchHistoryContext();
+  const { saveGame, deleteSave } = useSavedGamesContext();
   const savedRef = useRef(false);
+  const gameIdRef = useRef(null);
+
+  if (gameIdRef.current === null) {
+    gameIdRef.current = resumeId ?? crypto.randomUUID();
+  }
 
   const isPvP = mode === GAME_MODES.PVP;
 
-  // Lưu ván khi game over
+  // Lưu vào match history khi game over
   useEffect(() => {
     if (game.phase === GAME_PHASES.GAMEOVER && !savedRef.current) {
       savedRef.current = true;
@@ -49,12 +59,36 @@ export default function Game() {
         opponent: isPvP ? "Local PvP Match" : "vs. Grandmaster AI",
         winner: winnerLabel(),
         winnerIsPlayer,
-        piles: heaps.join(", "),
+        piles: initialHeaps.join(", "),
         turns: game.history.length,
         duration: timer.formatted,
       });
+
+      // Xóa save game nếu đang resume
+      if (resumeId) deleteSave(resumeId);
     }
   }, [game.phase]);
+
+  // Hàm exit — lưu game rồi về home
+  const handleExit = () => {
+    if (game.phase !== GAME_PHASES.GAMEOVER && game.heaps.some((h) => h > 0)) {
+      saveGame({
+        id: gameIdRef.current,
+        mode: isPvP ? "Local PvP" : "Versus AI",
+        gameMode: mode,
+        timeAgo: "Just now",
+        savedAt: Date.now(),
+        heaps: game.heaps,
+        currentPlayer: game.currentPlayer,
+        moves: game.history.map((h) => ({
+          player: h.player === PLAYERS.PLAYER_1 ? "Player 1" : h.player === PLAYERS.PLAYER_2 ? "Player 2" : h.player === PLAYERS.AI ? "AI" : "You",
+          heapIdx: h.heapIdx,
+          count: h.count,
+        })),
+      });
+    }
+    navigate("/");
+  };
 
   return (
     <main className="min-h-screen bg-background">
@@ -68,6 +102,7 @@ export default function Game() {
         onRestart={() => {
           game.restart();
           savedRef.current = false;
+          gameIdRef.current = crypto.randomUUID();
         }}
         canUndo={game.canUndo}
         onUndo={game.undoMove}
@@ -91,7 +126,7 @@ export default function Game() {
         </div>
       </section>
 
-      <ActionPanel selectedCount={game.selectedCount} onConfirm={game.confirmMove} onUndo={game.undoMove} canUndo={game.canUndo} disabled={game.phase !== GAME_PHASES.PLAYING} />
+      <ActionPanel selectedCount={game.selectedCount} onConfirm={game.confirmMove} onUndo={game.undoMove} canUndo={game.canUndo} disabled={game.phase !== GAME_PHASES.PLAYING} onExit={handleExit} />
     </main>
   );
 }

@@ -1,0 +1,21 @@
+.animation-rotate {
+  cursor: pointer;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+}
+
+.animation-rotate:hover .material-symbols-outlined {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}

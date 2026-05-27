@@ -1,4 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
+import "../../assets/animation.css";
+import logo from "../../assets/images/ChatGPT_Image_16_45_27_27_thg_5__2026-removebg-preview.png";
 
 export default function Navbar() {
   const location = useLocation();
@@ -27,8 +29,9 @@ export default function Navbar() {
     >
       {/* Trái — Logo */}
       <div className="flex items-center">
+        <img src={logo} alt="logo" style={{ width: "60px", marginRight: "-37px" }} />
         <Link to="/" className="text-2xl font-bold tracking-tight" style={{ color: "var(--color-on-surface)", margin: "0 0 0 20px" }}>
-          Nim Supreme
+          im Supreme
         </Link>
       </div>
 
@@ -54,13 +57,13 @@ export default function Navbar() {
 
       {/* Phải — Actions */}
       <div className="flex items-center gap-2 justify-end" style={{ margin: "0 20px 0 0" }}>
-        <button className="p-2 rounded-full" style={{ color: "var(--color-primary)" }}>
-          <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
+        <button className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }}>
+          <span className="material-symbols-outlined" style={{ fontSize: "25px" }}>
             settings
           </span>
         </button>
-        <button className="p-2 rounded-full" style={{ color: "var(--color-primary)" }}>
-          <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
+        <button className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }}>
+          <span className="material-symbols-outlined" style={{ fontSize: "25px" }}>
             help_outline
           </span>
         </button>

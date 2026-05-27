@@ -1,69 +1,75 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Sidebar from "../components/layout/Sidebar";
 import BackgroundEffects from "../components/layout/BackgroundEffects";
 import { useTimer } from "../hooks/useTimer";
-import { GAME_MODES } from "../constants/game";
+import { useSavedGamesContext } from "../context/SavedGamesContext";
 
-const mockSaves = [
-  {
-    id: 842,
-    mode: "Standard Mode",
-    gameMode: GAME_MODES.AI,
-    timeAgo: "2h ago",
-    heaps: [3, 2, 1, 0],
-  },
-  {
-    id: 839,
-    mode: "Versus AI",
-    gameMode: GAME_MODES.AI,
-    timeAgo: "Yesterday",
-    heaps: [5, 3],
-  },
-];
-
-function HeapPreview({ heaps }) {
+function MoveHistory({ moves = [] }) {
   return (
-    <div className="flex items-end gap-3 h-20 px-2 mb-5">
-      {heaps.map((count, i) => (
-        <div key={i} className="flex flex-col-reverse gap-1 items-center">
-          {count === 0 ? (
-            <div className="w-5 h-5 rounded-full" style={{ background: "rgba(195,200,191,0.2)", border: "1px dashed rgba(195,200,191,0.5)" }} />
-          ) : (
-            Array.from({ length: count }, (_, j) => (
-              <div
-                key={j}
-                className="w-5 h-5 rounded-full"
-                style={{
-                  background: "var(--color-primary)",
-                  opacity: 0.4 + (j / count) * 0.5,
-                }}
-              />
-            ))
-          )}
-        </div>
-      ))}
+    <div style={{ marginBottom: "16px", flex: 1 }}>
+      {/* Recent moves */}
+      {moves.length > 0 && (
+        <>
+          <p style={{ fontSize: "11px", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--color-on-surface-variant)", marginBottom: "6px" }}>Recent Moves</p>
+          <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+            {moves
+              .slice(-3)
+              .reverse()
+              .map((move, i) => (
+                <div
+                  key={i}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    padding: "6px 10px",
+                    borderRadius: "8px",
+                    background: i === 0 ? "rgba(139,168,136,0.1)" : "transparent",
+                    border: i === 0 ? "1px solid rgba(74,101,73,0.1)" : "1px solid transparent",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                    <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: i === 0 ? "var(--color-primary)" : "var(--color-outline)", opacity: i === 0 ? 1 : 0.4 }} />
+                    <span style={{ fontSize: "12px", fontWeight: 600, color: i === 0 ? "var(--color-on-surface)" : "var(--color-on-surface-variant)" }}>{move.player}</span>
+                  </div>
+                  <span style={{ fontSize: "12px", fontWeight: 700, color: i === 0 ? "var(--color-primary)" : "var(--color-on-surface-variant)" }}>
+                    {move.heapIdx != null ? `-${move.count} from Heap ${move.heapIdx + 1}` : "—"}
+                  </span>
+                </div>
+              ))}
+          </div>
+        </>
+      )}
+
+      {moves.length === 0 && <p style={{ fontSize: "12px", color: "var(--color-on-surface-variant)", fontStyle: "italic" }}>No moves yet.</p>}
     </div>
   );
+}
+
+function timeAgoLabel(savedAt) {
+  if (!savedAt) return "";
+  const diff = Date.now() - savedAt;
+  const mins = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days = Math.floor(diff / 86400000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  if (hours < 24) return `${hours}h ago`;
+  return `${days}d ago`;
 }
 
 export default function Resume() {
   const navigate = useNavigate();
   const timer = useTimer(false);
-  const [saves, setSaves] = useState(mockSaves);
-  const [deleteTarget, setDeleteTarget] = useState(null);
-
-  const handleDelete = (id) => {
-    setSaves((prev) => prev.filter((s) => s.id !== id));
-    setDeleteTarget(null);
-  };
+  const { saves, deleteSave } = useSavedGamesContext();
 
   const handleResume = (save) => {
     navigate("/game", {
       state: {
-        heaps: save.heaps.filter((h) => h > 0),
+        heaps: save.heaps,
         mode: save.gameMode,
+        saveId: save.id,
       },
     });
   };
@@ -74,168 +80,172 @@ export default function Resume() {
       <Navbar />
       <Sidebar timer={timer.formatted} onRestart={() => {}} canUndo={false} onUndo={() => {}} />
 
-      <section className="ml-72 pt-32 px-12 pb-12 min-h-screen">
-        <header className="mb-10">
-          <h1 className="text-4xl font-bold mb-2" style={{ color: "var(--color-on-surface)" }}>
-            Resume Game
-          </h1>
-          <p className="text-sm max-w-xl" style={{ color: "var(--color-on-surface-variant)" }}>
-            Select a previously saved match to pick up exactly where you left off. Every strategy matters.
-          </p>
-        </header>
+      <section style={{ marginLeft: "288px", paddingTop: "100px", paddingBottom: "60px", paddingLeft: "40px", paddingRight: "40px" }}>
+        <div style={{ maxWidth: "860px" }}>
+          <header style={{ marginBottom: "32px" }}>
+            <h1 className="text-3xl font-bold" style={{ color: "var(--color-on-surface)", marginBottom: "6px" }}>
+              Resume Game
+            </h1>
+            <p className="text-sm" style={{ color: "var(--color-on-surface-variant)" }}>
+              Select a previously saved match to pick up exactly where you left off.
+            </p>
+          </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-          {saves.map((save) => (
-            <div
-              key={save.id}
-              className="rounded-2xl p-6 flex flex-col transition-all duration-300 hover:-translate-y-1"
-              style={{
-                background: "rgba(255,255,255,0.85)",
-                backdropFilter: "blur(20px)",
-                border: "1px solid rgba(195,200,191,0.15)",
-                boxShadow: "0 8px 24px rgba(0,0,0,0.04)",
-              }}
-            >
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex flex-col gap-1">
-                  <span
-                    className="text-xs font-semibold px-3 py-1 rounded-full inline-block"
-                    style={{
-                      background: "rgba(139,168,136,0.15)",
-                      color: "var(--color-primary)",
-                    }}
-                  >
-                    {save.mode}
-                  </span>
-                  <h3 className="text-xl font-bold mt-1" style={{ color: "var(--color-on-surface)" }}>
-                    Match #{save.id}
-                  </h3>
-                </div>
-                <span className="text-xs" style={{ color: "var(--color-on-surface-variant)" }}>
-                  {save.timeAgo}
-                </span>
-              </div>
-
-              <HeapPreview heaps={save.heaps} />
-
-              <div className="flex items-center gap-3 mt-auto">
-                <button
-                  onClick={() => handleResume(save)}
-                  className="flex-1 py-3 rounded-full text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
-                  style={{
-                    background: "var(--color-primary)",
-                    color: "white",
-                    boxShadow: "0 4px 12px rgba(74,101,73,0.25)",
-                  }}
-                >
-                  Resume
-                </button>
-                <button
-                  onClick={() => setDeleteTarget(save.id)}
-                  className="w-12 h-12 flex items-center justify-center rounded-full transition-all duration-200 hover:scale-105"
-                  style={{
-                    border: "1px solid rgba(195,200,191,0.3)",
-                    color: "var(--color-on-surface-variant)",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = "rgba(255,218,214,0.4)";
-                    e.currentTarget.style.color = "var(--color-error)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = "transparent";
-                    e.currentTarget.style.color = "var(--color-on-surface-variant)";
-                  }}
-                >
-                  <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
-                    delete
-                  </span>
-                </button>
-              </div>
-            </div>
-          ))}
-
-          {/* New Game Card */}
-          <button
-            onClick={() => navigate("/game-setup")}
-            className="flex flex-col items-center justify-center rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02] active:scale-95 group"
-            style={{
-              border: "2px dashed rgba(195,200,191,0.5)",
-              background: "transparent",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = "var(--color-surface-container-low)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = "transparent";
-            }}
-          >
-            <div
-              className="w-16 h-16 rounded-full flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110"
-              style={{ background: "var(--color-surface-container-high)" }}
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: "32px", color: "var(--color-primary)" }}>
-                add
+          {/* Empty state */}
+          {saves.length === 0 ? (
+            <div style={{ textAlign: "center", padding: "80px 40px", borderRadius: "16px", background: "rgba(255,255,255,0.6)", border: "1px solid rgba(195,200,191,0.2)" }}>
+              <span className="material-symbols-outlined" style={{ fontSize: "64px", color: "var(--color-outline)", display: "block", marginBottom: "16px" }}>
+                save
               </span>
+              <h2 style={{ fontSize: "20px", fontWeight: 700, color: "var(--color-on-surface)", marginBottom: "8px" }}>No saved games</h2>
+              <p style={{ fontSize: "14px", color: "var(--color-on-surface-variant)", marginBottom: "24px" }}>Exit a game in progress to save it here.</p>
+              <button
+                onClick={() => navigate("/game-setup")}
+                style={{ padding: "12px 28px", borderRadius: "999px", fontWeight: 700, fontSize: "14px", background: "var(--color-primary)", color: "white", border: "none", cursor: "pointer" }}
+              >
+                Start New Game
+              </button>
             </div>
-            <span className="text-xl font-bold mb-1" style={{ color: "var(--color-on-surface)" }}>
-              Start New Game
-            </span>
-            <span className="text-sm text-center" style={{ color: "var(--color-on-surface-variant)" }}>
-              Challenge the standard or play vs AI
-            </span>
-          </button>
+          ) : (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px" }}>
+              {saves.map((save) => (
+                <div
+                  key={save.id}
+                  style={{
+                    background: "rgba(255,255,255,0.85)",
+                    border: "1px solid rgba(195,200,191,0.2)",
+                    boxShadow: "0 4px 16px rgba(0,0,0,0.04)",
+                    borderRadius: "16px",
+                    padding: "20px",
+                    display: "flex",
+                    flexDirection: "column",
+                    transition: "transform 0.3s ease",
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-4px)")}
+                  onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "14px" }}>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                      <span
+                        style={{
+                          fontSize: "11px",
+                          fontWeight: 600,
+                          padding: "3px 10px",
+                          borderRadius: "999px",
+                          background: "rgba(139,168,136,0.15)",
+                          color: "var(--color-primary)",
+                          display: "inline-block",
+                        }}
+                      >
+                        {save.mode}
+                      </span>
+                      <h3 style={{ fontSize: "19px", fontWeight: 700, color: "var(--color-on-surface)", marginTop: "4px" }}>Match #{String(save.id).slice(-4)}</h3>
+                    </div>
+                    <span style={{ fontSize: "11px", color: "var(--color-on-surface-variant)" }}>{timeAgoLabel(save.savedAt)}</span>
+                  </div>
+
+                  <MoveHistory moves={save.moves} currentHeaps={save.heaps} />
+
+                  <div style={{ height: "1px", background: "rgba(195,200,191,0.2)", marginBottom: "14px" }} />
+
+                  <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+                    <button
+                      onClick={() => handleResume(save)}
+                      style={{
+                        flex: 1,
+                        padding: "11px",
+                        borderRadius: "999px",
+                        fontWeight: 700,
+                        fontSize: "14px",
+                        background: "var(--color-primary)",
+                        color: "white",
+                        border: "none",
+                        cursor: "pointer",
+                        boxShadow: "0 4px 12px rgba(74,101,73,0.25)",
+                        transition: "transform 0.2s ease",
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-2px)")}
+                      onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
+                    >
+                      Resume
+                    </button>
+                    <button
+                      onClick={() => deleteSave(save.id)}
+                      style={{
+                        width: "42px",
+                        height: "42px",
+                        borderRadius: "50%",
+                        border: "1px solid rgba(195,200,191,0.3)",
+                        background: "transparent",
+                        color: "var(--color-on-surface-variant)",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        transition: "all 0.2s ease",
+                        flexShrink: 0,
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = "rgba(255,218,214,0.4)";
+                        e.currentTarget.style.color = "var(--color-error)";
+                        e.currentTarget.style.borderColor = "rgba(186,26,26,0.2)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = "transparent";
+                        e.currentTarget.style.color = "var(--color-on-surface-variant)";
+                        e.currentTarget.style.borderColor = "rgba(195,200,191,0.3)";
+                      }}
+                    >
+                      <span className="material-symbols-outlined" style={{ fontSize: "17px" }}>
+                        delete
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+
+              {/* New Game Card */}
+              <button
+                onClick={() => navigate("/game-setup")}
+                style={{
+                  borderRadius: "16px",
+                  border: "2px dashed rgba(195,200,191,0.5)",
+                  background: "transparent",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: "32px 20px",
+                  cursor: "pointer",
+                  transition: "all 0.3s ease",
+                  minHeight: "200px",
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.background = "var(--color-surface-container-low)")}
+                onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+              >
+                <div
+                  style={{
+                    width: "56px",
+                    height: "56px",
+                    borderRadius: "50%",
+                    background: "var(--color-surface-container-high)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginBottom: "16px",
+                  }}
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: "28px", color: "var(--color-primary)" }}>
+                    add
+                  </span>
+                </div>
+                <span style={{ fontSize: "18px", fontWeight: 700, color: "var(--color-on-surface)", marginBottom: "6px" }}>Start New Game</span>
+                <span style={{ fontSize: "13px", color: "var(--color-on-surface-variant)", textAlign: "center" }}>Challenge the standard or play vs AI</span>
+              </button>
+            </div>
+          )}
         </div>
       </section>
-
-      {/* Delete Modal */}
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(27,28,25,0.1)", backdropFilter: "blur(4px)" }} onClick={() => setDeleteTarget(null)}>
-          <div
-            className="relative w-full max-w-md p-8 rounded-2xl"
-            style={{
-              background: "rgba(255,255,255,0.95)",
-              border: "1px solid rgba(195,200,191,0.2)",
-              boxShadow: "0 32px 64px rgba(0,0,0,0.08)",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-16 h-16 rounded-full flex items-center justify-center mb-5" style={{ background: "rgba(255,218,214,0.3)" }}>
-              <span className="material-symbols-outlined" style={{ fontSize: "32px", color: "var(--color-error)" }}>
-                warning
-              </span>
-            </div>
-            <h2 className="text-2xl font-bold mb-2" style={{ color: "var(--color-on-surface)" }}>
-              Discard Save?
-            </h2>
-            <p className="text-sm mb-7" style={{ color: "var(--color-on-surface-variant)" }}>
-              This action cannot be undone. All progress for Match #{deleteTarget} will be permanently removed.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setDeleteTarget(null)}
-                className="flex-1 px-6 py-3 rounded-full text-sm font-semibold transition-all"
-                style={{
-                  border: "1px solid rgba(195,200,191,0.4)",
-                  color: "var(--color-on-surface)",
-                }}
-              >
-                Keep Game
-              </button>
-              <button
-                onClick={() => handleDelete(deleteTarget)}
-                className="flex-1 px-6 py-3 rounded-full text-sm font-semibold transition-all active:scale-95"
-                style={{
-                  background: "var(--color-error)",
-                  color: "white",
-                  boxShadow: "0 4px 12px rgba(186,26,26,0.2)",
-                }}
-              >
-                Delete Forever
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </main>
   );
 }
