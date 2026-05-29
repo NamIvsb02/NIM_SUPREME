@@ -6,6 +6,7 @@ import Rules from "../pages/Rules";
 import GameSetup from "../pages/GameSetup";
 import History from "../pages/History";
 import Resume from "../pages/Resume";
+import Settings from "../pages/Settings";
 
 export default function AppRoutes() {
   return (
@@ -16,6 +17,7 @@ export default function AppRoutes() {
       <Route path="/rules" element={<Rules />} />
       <Route path="/history" element={<History />} />
       <Route path="/resume" element={<Resume />} />
+      <Route path="/settings" element={<Settings />} />
     </Routes>
   );
 }
