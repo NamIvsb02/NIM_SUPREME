@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Button from "../components/common/Button";
 import BackgroundEffects from "../components/layout/BackgroundEffects";
-import { PILE_CONFIGS, GAME_MODES } from "../constants/game";
-import { useTimer } from "../hooks/useTimer";
+import { PILE_CONFIGS, GAME_MODES, GAME_VARIANTS } from "../constants/game";
+import { useSettingsContext } from "../context/SettingsContext";
 
 const pileOptions = [
   { key: "basic", label: "Basic", count: 3, icon: "filter_3" },
@@ -14,21 +14,23 @@ const pileOptions = [
 
 export default function GameSetup() {
   const navigate = useNavigate();
-  const timer = useTimer(false);
+  const { settings } = useSettingsContext();
+
   const [mode, setMode] = useState(GAME_MODES.AI);
   const [pileKey, setPileKey] = useState("basic");
+  const [variant, setVariant] = useState(GAME_VARIANTS.NORMAL);
 
   const heaps = PILE_CONFIGS[pileKey];
 
   const handleStart = () => {
-    navigate("/game", { state: { heaps, mode } });
+    navigate("/game", { state: { heaps, mode, variant } });
   };
 
   return (
     <main className="min-h-screen" style={{ background: "var(--color-background)" }}>
       <BackgroundEffects />
       <Navbar />
-      <section className=" min-h-screen flex items-center justify-center" style={{ marginTop: 100 }}>
+      <section className="min-h-screen flex items-center justify-center" style={{ marginTop: 40 }}>
         <div
           className="w-full max-w-2xl rounded-2xl p-10 flex flex-col gap-8"
           style={{
@@ -49,51 +51,121 @@ export default function GameSetup() {
           </header>
 
           {/* Game Mode */}
-          <section className="flex flex-col gap-3" style={{ margin: "0 30px" }}>
+          <section className="flex flex-col gap-3 " style={{ margin: "0 30px" }}>
             <label className="text-xs font-semibold uppercase tracking-widest px-1" style={{ color: "var(--color-on-surface)" }}>
               Game Mode
             </label>
-            <div className="flex p-1 rounded-full gap-1" style={{ background: "var(--color-surface-container-low)", height: "30px " }}>
+            <div className="flex p-1 rounded-full gap-1" style={{ background: "var(--color-surface-container-low)", height: "33px" }}>
               {[
                 { value: GAME_MODES.AI, label: "AI vs Player" },
                 { value: GAME_MODES.PVP, label: "Local PvP" },
               ].map((opt) => (
-                <button
+                <Button
                   key={opt.value}
                   onClick={() => setMode(opt.value)}
                   className="flex-1 rounded-full text-sm font-semibold transition-all duration-300"
-                  style={
-                    mode === opt.value
-                      ? {
-                          padding: "5px 0",
-                          background: "var(--color-primary)",
-                          color: "white",
-                        }
-                      : { color: "var(--color-on-surface-variant)" }
-                  }
+                  style={mode === opt.value ? { background: "var(--color-primary)", color: "white" } : { color: "var(--color-on-surface-variant)" }}
                 >
                   {opt.label}
-                </button>
+                </Button>
               ))}
             </div>
           </section>
 
+          {/* Game Variant */}
+          <section className="flex flex-col gap-3" style={{ margin: "0 30px" }}>
+            <label className="text-xs font-semibold uppercase tracking-widest px-1" style={{ color: "var(--color-on-surface)" }}>
+              Game Variant
+            </label>
+            <div className="flex gap-3">
+              {[
+                {
+                  value: GAME_VARIANTS.NORMAL,
+                  label: "Normal",
+                  desc: "Last stone wins",
+                  icon: "emoji_events",
+                },
+                {
+                  value: GAME_VARIANTS.MISERE,
+                  label: "Misère",
+                  desc: "Last stone loses",
+                  icon: "skull",
+                },
+              ].map((opt) => {
+                const active = variant === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    onClick={() => setVariant(opt.value)}
+                    className="flex-1 flex flex-col items-center gap-1 p-4 rounded-xl transition-all duration-300"
+                    style={{
+                      border: active ? "2px solid var(--color-primary)" : "2px solid transparent",
+                      background: active ? "rgba(74,101,73,0.06)" : "var(--color-surface-container)",
+                    }}
+                  >
+                    <span
+                      className="material-symbols-outlined"
+                      style={{
+                        fontSize: "24px",
+                        color: active ? "var(--color-primary)" : "var(--color-on-surface-variant)",
+                      }}
+                    >
+                      {opt.icon}
+                    </span>
+                    <span className="text-sm font-bold" style={{ color: active ? "var(--color-primary)" : "var(--color-on-surface)" }}>
+                      {opt.label}
+                    </span>
+                    <span className="text-xs" style={{ color: "var(--color-on-surface-variant)" }}>
+                      {opt.desc}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Difficulty — từ settings, chỉ hiện khi AI mode */}
+          {mode === GAME_MODES.AI && (
+            <section className="flex flex-col gap-2" style={{ margin: "0 30px" }}>
+              <div className="flex justify-between items-center px-1">
+                <label className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-on-surface)" }}>
+                  AI Difficulty
+                </label>
+                <span
+                  className="text-xs font-semibold px-3 py-1 rounded-full"
+                  style={{
+                    background: settings.difficulty === "grandmaster" ? "rgba(204,147,124,0.2)" : "rgba(139,168,136,0.15)",
+                    color: settings.difficulty === "grandmaster" ? "var(--color-on-tertiary-container)" : "var(--color-primary)",
+                  }}
+                >
+                  {settings.difficulty === "grandmaster" ? "Grandmaster" : "Casual"}
+                </span>
+              </div>
+              <p className="text-xs px-1" style={{ color: "var(--color-on-surface-variant)" }}>
+                Change difficulty in{" "}
+                <button
+                  onClick={() => navigate("/settings")}
+                  style={{
+                    color: "var(--color-primary)",
+                    fontWeight: 600,
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    padding: 0,
+                    fontSize: "inherit",
+                  }}
+                >
+                  Settings → Gameplay
+                </button>
+              </p>
+            </section>
+          )}
+
           {/* Pile Config */}
           <section className="flex flex-col gap-3" style={{ margin: "0 25px" }}>
-            <div className="flex justify-between items-end px-1">
-              <label className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-on-surface)" }}>
-                Pile Configuration
-              </label>
-              {/* <span
-                className="text-xs font-semibold px-3 py-1 rounded-full"
-                style={{
-                  background: "var(--color-primary-fixed)",
-                  color: "var(--color-primary)",
-                }}
-              >
-                {heaps.length} Piles
-              </span> */}
-            </div>
+            <label className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-on-surface)" }}>
+              Pile Configuration
+            </label>
             <div className="flex gap-4 justify-between">
               {pileOptions.map((opt) => {
                 const active = pileKey === opt.key;
@@ -116,12 +188,7 @@ export default function GameSetup() {
                     >
                       {opt.icon}
                     </span>
-                    <span
-                      className="text-xs font-semibold"
-                      style={{
-                        color: active ? "var(--color-primary)" : "var(--color-on-surface-variant)",
-                      }}
-                    >
+                    <span className="text-xs font-semibold" style={{ color: active ? "var(--color-primary)" : "var(--color-on-surface-variant)" }}>
                       {opt.label}
                     </span>
                   </button>
@@ -131,20 +198,20 @@ export default function GameSetup() {
           </section>
 
           {/* Board Preview */}
-          <section className="flex gap-3" style={{ margin: "10px 0 0px 25px" }}>
+          {/* <section className="flex flex-col gap-2" style={{ margin: "0 25px" }}>
             <label className="text-xs font-semibold uppercase tracking-widest px-1" style={{ color: "var(--color-on-surface)" }}>
               Board Preview
             </label>
             <div
-              className="h-70 rounded-xl flex gap-8"
+              className="rounded-xl flex items-end justify-center gap-8 px-6 pb-6 pt-4"
               style={{
-                marginLeft: 50,
+                height: "120px",
                 background: "var(--color-surface-container-lowest)",
                 border: "1px solid rgba(195,200,191,0.15)",
               }}
             >
               {heaps.map((count, i) => (
-                <div key={i} className="flex flex-col-reverse gap-1 items-center">
+                <div key={i} className="flex flex-col-reverse gap-1.5 items-center">
                   {Array.from({ length: count }, (_, j) => (
                     <div
                       key={j}
@@ -152,19 +219,17 @@ export default function GameSetup() {
                       style={{
                         background: "var(--color-primary)",
                         opacity: 0.35 + (j / count) * 0.55,
-                        boxShadow: "0 0 8px rgba(74,101,73,0.15)",
                       }}
                     />
                   ))}
                 </div>
               ))}
             </div>
-          </section>
+          </section> */}
 
           {/* Start */}
           <Button
             onClick={handleStart}
-            className="w-full rounded-full font-bold text-base transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
             style={{
               margin: "auto",
               width: "300px",

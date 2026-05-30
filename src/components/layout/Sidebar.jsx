@@ -154,11 +154,7 @@ export default function Sidebar({ timer, difficulty = "Grandmaster", onRestart, 
             <Button variant="primary" onClick={onRestart}>
               Restart Match
             </Button>
-            <Button
-              onClick={() => navigate("/game-setup")}
-              className="w-full py-3 rounded-full text-sm font-semibold flex items-center justify-center gap-2"
-              style={{ background: "rgba(255,218,214,0.4)", color: "var(--color-on-error-container)" }}
-            >
+            <Button onClick={() => navigate("/game-setup")} className="w-full py-3 rounded-full text-sm font-semibold flex items-center justify-center gap-2" variant="danger">
               <span className="material-symbols-outlined text-lg">tune</span>
               Change Setup
             </Button>

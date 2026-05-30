@@ -16,6 +16,11 @@ export const GAME_MODES = {
   PVP: "pvp",
 };
 
+export const GAME_VARIANTS = {
+  NORMAL: "normal", // người lấy viên cuối THẮNG
+  MISERE: "misere", // người lấy viên cuối THUA
+};
+
 export const PILE_CONFIGS = {
   basic: [3, 5, 7],
   standard: [1, 3, 5, 7],

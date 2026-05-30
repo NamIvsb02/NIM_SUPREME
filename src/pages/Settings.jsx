@@ -1,10 +1,10 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Sidebar from "../components/layout/Sidebar";
 import BackgroundEffects from "../components/layout/BackgroundEffects";
 import { useTimer } from "../hooks/useTimer";
 import { useSettingsContext } from "../context/SettingsContext";
+import { useState } from "react";
 
 function SectionCard({ icon, title, children }) {
   return (
@@ -134,17 +134,11 @@ const sideNav = [
 export default function Settings() {
   const navigate = useNavigate();
   const timer = useTimer(false);
-  const { settings, saveSettings } = useSettingsContext();
-
-  const [local, setLocal] = useState({ ...settings });
+  const { settings, updateSetting } = useSettingsContext();
   const [activeSection, setActiveSection] = useState("audio");
 
-  const update = (key, value) => setLocal((prev) => ({ ...prev, [key]: value }));
-
-  const handleSave = () => {
-    saveSettings(local);
-    navigate(-1);
-  };
+  // Dùng thẳng updateSetting — apply ngay + lưu localStorage luôn
+  const update = (key, value) => updateSetting(key, value);
 
   return (
     <main className="min-h-screen" style={{ background: "var(--color-background)" }}>
@@ -159,7 +153,7 @@ export default function Settings() {
             <h1 className="text-3xl font-bold" style={{ color: "var(--color-on-surface)", marginBottom: "6px" }}>
               Preferences
             </h1>
-            <p style={{ fontSize: "14px", color: "var(--color-on-surface-variant)" }}>Configure your match experience</p>
+            <p style={{ fontSize: "14px", color: "var(--color-on-surface-variant)" }}>Changes apply instantly and are saved automatically.</p>
           </header>
 
           <div style={{ display: "grid", gridTemplateColumns: "180px 1fr", gap: "24px", alignItems: "start" }}>
@@ -202,9 +196,9 @@ export default function Settings() {
                 </button>
               ))}
 
-              {/* Save button */}
+              {/* Back button thay vì Save */}
               <button
-                onClick={handleSave}
+                onClick={() => navigate(-1)}
                 style={{
                   width: "100%",
                   marginTop: "16px",
@@ -218,11 +212,18 @@ export default function Settings() {
                   fontSize: "14px",
                   boxShadow: "0 4px 12px rgba(74,101,73,0.25)",
                   transition: "transform 0.2s ease",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "6px",
                 }}
                 onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-2px)")}
                 onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
               >
-                Save Changes
+                <span className="material-symbols-outlined" style={{ fontSize: "16px" }}>
+                  arrow_back
+                </span>
+                Done
               </button>
             </div>
 
@@ -232,7 +233,6 @@ export default function Settings() {
               {activeSection === "audio" && (
                 <SectionCard icon="volume_up" title="Audio Settings">
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px" }}>
-                    {/* Left — sliders */}
                     <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
                       {[
                         { label: "Master Volume", key: "masterVolume" },
@@ -243,16 +243,15 @@ export default function Settings() {
                           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
                             <span style={{ fontSize: "14px", fontWeight: 600, color: "var(--color-on-surface)" }}>{label}</span>
                           </div>
-                          <VolumeSlider value={local[key]} onChange={(v) => update(key, v)} />
+                          <VolumeSlider value={settings[key]} onChange={(v) => update(key, v)} />
                         </div>
                       ))}
                     </div>
 
-                    {/* Right — toggles */}
                     <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                      <ToggleRow label="Background Music" description="Enable atmospheric score" value={local.bgMusic} onChange={(v) => update("bgMusic", v)} />
-                      <ToggleRow label="UI Hover Sound" description="Soft tactile feedback" value={local.uiSound} onChange={(v) => update("uiSound", v)} />
-                      <ToggleRow label="Button Click Sound" description="Acoustic interaction feedback" value={local.buttonSound} onChange={(v) => update("buttonSound", v)} />
+                      <ToggleRow label="Background Music" description="Enable atmospheric score" value={settings.bgMusic} onChange={(v) => update("bgMusic", v)} />
+                      <ToggleRow label="UI Hover Sound" description="Soft tactile feedback" value={settings.uiSound} onChange={(v) => update("uiSound", v)} />
+                      <ToggleRow label="Button Click Sound" description="Acoustic interaction feedback" value={settings.buttonSound} onChange={(v) => update("buttonSound", v)} />
                     </div>
                   </div>
                 </SectionCard>
@@ -288,8 +287,8 @@ export default function Settings() {
                             fontSize: "14px",
                             fontWeight: 600,
                             transition: "all 0.2s ease",
-                            background: local.difficulty === opt.value ? "var(--color-primary)" : "transparent",
-                            color: local.difficulty === opt.value ? "white" : "var(--color-on-surface-variant)",
+                            background: settings.difficulty === opt.value ? "var(--color-primary)" : "transparent",
+                            color: settings.difficulty === opt.value ? "white" : "var(--color-on-surface-variant)",
                           }}
                         >
                           {opt.label}
@@ -297,8 +296,8 @@ export default function Settings() {
                       ))}
                     </div>
 
-                    <ToggleRow label="Move Hints" description="Show suggested moves" value={local.moveHints ?? true} onChange={(v) => update("moveHints", v)} />
-                    <ToggleRow label="Auto-save Game" description="Save progress on exit" value={local.autoSave ?? true} onChange={(v) => update("autoSave", v)} />
+                    <ToggleRow label="Move Hints" description="Show suggested moves" value={settings.moveHints ?? true} onChange={(v) => update("moveHints", v)} />
+                    <ToggleRow label="Auto-save Game" description="Save progress on exit" value={settings.autoSave ?? true} onChange={(v) => update("autoSave", v)} />
                   </div>
                 </SectionCard>
               )}
@@ -306,7 +305,7 @@ export default function Settings() {
               {/* Appearance */}
               {activeSection === "appearance" && (
                 <SectionCard icon="palette" title="Appearance">
-                  <ToggleRow label="Dark Mode" description="Switch to dark theme" value={local.darkMode} onChange={(v) => update("darkMode", v)} />
+                  <ToggleRow label="Dark Mode" description="Switch to dark theme" value={settings.darkMode} onChange={(v) => update("darkMode", v)} />
                 </SectionCard>
               )}
             </div>

@@ -1,6 +1,8 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import Button from "../common/Button";
 import "../../assets/animation.css";
 import { useMusicContext } from "../../context/MusicContext";
+import logo from "../../assets/images/ChatGPT_Image_16_45_27_27_thg_5__2026-removebg-preview.png";
 
 export default function Navbar() {
   const location = useLocation();
@@ -31,8 +33,9 @@ export default function Navbar() {
     >
       {/* Trái — Logo */}
       <div className="flex items-center">
+        <img src={logo} alt="logo" style={{ width: "60px", marginRight: "-37px" }} />
         <Link to="/" className="text-2xl font-bold tracking-tight" style={{ color: "var(--color-on-surface)", margin: "0 0 0 20px" }}>
-          Nim Supreme
+          im Supreme
         </Link>
       </div>
 
@@ -58,7 +61,7 @@ export default function Navbar() {
 
       {/* Phải — Actions */}
       <div className="flex items-center gap-2 justify-end" style={{ margin: "0 20px 0 0" }}>
-        <button
+        <Button
           onClick={toggle}
           className="p-2 rounded-full transition-all duration-200 animation-rotate"
           style={{
@@ -70,20 +73,20 @@ export default function Navbar() {
           <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
             {playing ? "volume_up" : "volume_off"}
           </span>
-        </button>
+        </Button>
 
         {/* Settings — navigate đến /settings */}
-        <button onClick={() => navigate("/settings")} className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }}>
+        <Button onClick={() => navigate("/settings")} className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }}>
           <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
             settings
           </span>
-        </button>
+        </Button>
 
-        <button className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }}>
+        <Button className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }}>
           <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
             help_outline
           </span>
-        </button>
+        </Button>
       </div>
     </header>
   );

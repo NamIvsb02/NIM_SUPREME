@@ -1,8 +1,8 @@
 import { useState, useCallback } from "react";
-import { GAME_PHASES, PLAYERS, GAME_MODES, AI_DELAY } from "../constants/game";
-import { getBestMove } from "../utils/nimAI";
+import { GAME_PHASES, PLAYERS, GAME_MODES, GAME_VARIANTS, AI_DELAY } from "../constants/game";
+import { getBestMove, getBestMoveMisere } from "../utils/nimAI";
 
-export function useNimGame(initialHeaps = [3, 5, 7], mode = GAME_MODES.AI) {
+export function useNimGame(initialHeaps = [3, 5, 7], mode = GAME_MODES.AI, variant = GAME_VARIANTS.NORMAL) {
   const [heaps, setHeaps] = useState([...initialHeaps]);
   const [selectedHeap, setSelectedHeap] = useState(null);
   const [selectedStones, setSelectedStones] = useState(new Set());
@@ -12,8 +12,35 @@ export function useNimGame(initialHeaps = [3, 5, 7], mode = GAME_MODES.AI) {
   const [lastMove, setLastMove] = useState(null);
   const [history, setHistory] = useState([]);
   const [gameMode] = useState(mode);
+  const [gameVariant] = useState(variant);
 
   const isGameOver = useCallback((h) => h.every((v) => v === 0), []);
+
+  // Xác định winner khi game over
+  // Normal: người lấy viên cuối THẮNG (currentPlayer vừa lấy)
+  // Misère: người lấy viên cuối THUA (đối thủ thắng)
+  const resolveWinner = useCallback(
+    (currentPlayerValue) => {
+      if (gameVariant === GAME_VARIANTS.NORMAL) {
+        return currentPlayerValue;
+      } else {
+        // Misère — người vừa lấy viên cuối thua
+        if (gameMode === GAME_MODES.PVP) {
+          return currentPlayerValue === PLAYERS.PLAYER_1 ? PLAYERS.PLAYER_2 : PLAYERS.PLAYER_1;
+        } else {
+          return currentPlayerValue === PLAYERS.PLAYER ? PLAYERS.AI : PLAYERS.PLAYER;
+        }
+      }
+    },
+    [gameVariant, gameMode],
+  );
+
+  const getAIMove = useCallback(
+    (h) => {
+      return gameVariant === GAME_VARIANTS.MISERE ? getBestMoveMisere(h) : getBestMove(h);
+    },
+    [gameVariant],
+  );
 
   const toggleStone = useCallback(
     (heapIdx, stoneIdx) => {
@@ -50,15 +77,7 @@ export function useNimGame(initialHeaps = [3, 5, 7], mode = GAME_MODES.AI) {
     const newHeaps = [...heaps];
     newHeaps[selectedHeap] = Math.max(0, newHeaps[selectedHeap] - removeCount);
 
-    setHistory((h) => [
-      ...h,
-      {
-        heaps: [...heaps],
-        player: currentPlayer,
-        heapIdx: selectedHeap,
-        count: removeCount,
-      },
-    ]);
+    setHistory((h) => [...h, { heaps: [...heaps], player: currentPlayer, heapIdx: selectedHeap, count: removeCount }]);
     setLastMove({ heapIdx: selectedHeap, count: removeCount, player: currentPlayer });
     setSelectedHeap(null);
     setSelectedStones(new Set());
@@ -66,7 +85,7 @@ export function useNimGame(initialHeaps = [3, 5, 7], mode = GAME_MODES.AI) {
     if (isGameOver(newHeaps)) {
       setHeaps(newHeaps);
       setPhase(GAME_PHASES.GAMEOVER);
-      setWinner(currentPlayer);
+      setWinner(resolveWinner(currentPlayer));
       return;
     }
 
@@ -81,33 +100,24 @@ export function useNimGame(initialHeaps = [3, 5, 7], mode = GAME_MODES.AI) {
     setPhase(GAME_PHASES.THINKING);
 
     setTimeout(() => {
-      const move = getBestMove(newHeaps);
+      const move = getAIMove(newHeaps);
       const aiHeaps = [...newHeaps];
       aiHeaps[move.heapIdx] = Math.max(0, aiHeaps[move.heapIdx] - move.removeCount);
 
-      // ✅ Lưu đúng thông tin của AI
-      setHistory((h) => [
-        ...h,
-        {
-          heaps: [...newHeaps],
-          player: PLAYERS.AI,
-          heapIdx: move.heapIdx,
-          count: move.removeCount,
-        },
-      ]);
+      setHistory((h) => [...h, { heaps: [...newHeaps], player: PLAYERS.AI, heapIdx: move.heapIdx, count: move.removeCount }]);
       setLastMove({ heapIdx: move.heapIdx, count: move.removeCount, player: PLAYERS.AI });
       setHeaps(aiHeaps);
 
       if (isGameOver(aiHeaps)) {
         setPhase(GAME_PHASES.GAMEOVER);
-        setWinner(PLAYERS.AI);
+        setWinner(resolveWinner(PLAYERS.AI));
         setCurrentPlayer(PLAYERS.AI);
       } else {
         setPhase(GAME_PHASES.PLAYING);
         setCurrentPlayer(PLAYERS.PLAYER);
       }
     }, AI_DELAY);
-  }, [selectedHeap, selectedStones, phase, currentPlayer, heaps, isGameOver, gameMode]);
+  }, [selectedHeap, selectedStones, phase, currentPlayer, heaps, isGameOver, gameMode, resolveWinner, getAIMove]);
 
   const undoMove = useCallback(() => {
     if (history.length < 2 || phase === GAME_PHASES.THINKING) return;
@@ -145,6 +155,7 @@ export function useNimGame(initialHeaps = [3, 5, 7], mode = GAME_MODES.AI) {
     lastMove,
     history,
     gameMode,
+    gameVariant,
     toggleStone,
     confirmMove,
     undoMove,
