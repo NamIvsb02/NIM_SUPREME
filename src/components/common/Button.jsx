@@ -34,8 +34,8 @@ export default function Button({ children, variant = "primary", to, className = 
     },
   };
 
-  const baseClass = `h-8 p-8 rounded-full text-sm font-semibold transition-all duration-300 active:scale-95 ${className}`;
-  // const baseClass = `h-8 p-8 rounded-full text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${className}`;
+  // const baseClass = `h-8 p-8 rounded-full text-sm font-semibold transition-all duration-300 active:scale-95 ${className}`;
+  const baseClass = `h-8 p-8 rounded-full text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${className}`;
 
   if (to) {
     return (

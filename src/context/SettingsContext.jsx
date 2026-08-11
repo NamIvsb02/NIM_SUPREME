@@ -13,7 +13,6 @@ const defaults = {
   uiSound: true,
   buttonSound: false,
   moveHints: true,
-  autoSave: true,
 };
 
 function applyDarkMode(value) {

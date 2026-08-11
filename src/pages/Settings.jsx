@@ -5,6 +5,7 @@ import BackgroundEffects from "../components/layout/BackgroundEffects";
 import { useTimer } from "../hooks/useTimer";
 import { useSettingsContext } from "../context/SettingsContext";
 import { useState } from "react";
+import { useAchievementsContext } from "../context/AchievementsContext";
 
 function SectionCard({ icon, title, children }) {
   return (
@@ -136,9 +137,13 @@ export default function Settings() {
   const timer = useTimer(false);
   const { settings, updateSetting } = useSettingsContext();
   const [activeSection, setActiveSection] = useState("audio");
+  const { totalWins, debugWinsOverride, devUnlockAll, setDebugWinsOverride, setDevUnlockAll, resetAchievements } = useAchievementsContext();
 
   // Dùng thẳng updateSetting — apply ngay + lưu localStorage luôn
   const update = (key, value) => updateSetting(key, value);
+
+  // Tab "Developer" chỉ hiện khi chạy npm run dev — tự động biến mất khi build production
+  const visibleSideNav = import.meta.env.DEV ? [...sideNav, { icon: "bug_report", label: "Developer", id: "dev" }] : sideNav;
 
   return (
     <main className="min-h-screen" style={{ background: "var(--color-background)" }}>
@@ -168,7 +173,7 @@ export default function Settings() {
                 top: "100px",
               }}
             >
-              {sideNav.map((item) => (
+              {visibleSideNav.map((item) => (
                 <button
                   key={item.id}
                   onClick={() => setActiveSection(item.id)}
@@ -297,7 +302,6 @@ export default function Settings() {
                     </div>
 
                     <ToggleRow label="Move Hints" description="Show suggested moves" value={settings.moveHints ?? true} onChange={(v) => update("moveHints", v)} />
-                    <ToggleRow label="Auto-save Game" description="Save progress on exit" value={settings.autoSave ?? true} onChange={(v) => update("autoSave", v)} />
                   </div>
                 </SectionCard>
               )}
@@ -306,6 +310,42 @@ export default function Settings() {
               {activeSection === "appearance" && (
                 <SectionCard icon="palette" title="Appearance">
                   <ToggleRow label="Dark Mode" description="Switch to dark theme" value={settings.darkMode} onChange={(v) => update("darkMode", v)} />
+                </SectionCard>
+              )}
+
+              {/* Developer — only visible when running npm run dev */}
+              {activeSection === "dev" && import.meta.env.DEV && (
+                <SectionCard icon="bug_report" title="Developer — Test Achievements">
+                  <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                    <div>
+                      <p className="text-xs font-semibold" style={{ marginBottom: "6px", color: "var(--color-on-surface)" }}>
+                        Real wins: {totalWins} — Simulate win count:
+                      </p>
+                      <input
+                        type="number"
+                        min="0"
+                        value={debugWinsOverride ?? ""}
+                        placeholder="leave empty = use real count"
+                        onChange={(e) => setDebugWinsOverride(e.target.value === "" ? null : e.target.value)}
+                        style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid rgba(195,200,191,0.4)", width: "200px" }}
+                      />
+                    </div>
+                    <ToggleRow label="Unlock all (test UI)" description="Bypass all win requirements" value={devUnlockAll} onChange={setDevUnlockAll} />
+                    <button
+                      onClick={resetAchievements}
+                      style={{
+                        padding: "10px 16px",
+                        borderRadius: "999px",
+                        border: "1px solid rgba(186,26,26,0.2)",
+                        background: "rgba(255,218,214,0.3)",
+                        color: "var(--color-error)",
+                        cursor: "pointer",
+                        width: "fit-content",
+                      }}
+                    >
+                      Reset
+                    </button>
+                  </div>
                 </SectionCard>
               )}
             </div>

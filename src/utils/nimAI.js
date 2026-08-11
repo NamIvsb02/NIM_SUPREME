@@ -2,7 +2,14 @@ export function calculateNimSum(heaps) {
   return heaps.reduce((xor, h) => xor ^ h, 0);
 }
 
-// AI cho Normal Nim
+function randomValidMove(heaps) {
+  const validIdx = heaps.map((h, i) => i).filter((i) => heaps[i] > 0);
+  const heapIdx = validIdx[Math.floor(Math.random() * validIdx.length)];
+  const removeCount = 1 + Math.floor(Math.random() * heaps[heapIdx]);
+  return { heapIdx, removeCount };
+}
+
+// AI cho Normal Nim (chơi tối ưu tuyệt đối — dùng cho difficulty "grandmaster")
 export function getBestMove(heaps) {
   const nimSum = calculateNimSum(heaps);
 
@@ -22,8 +29,7 @@ export function getBestMove(heaps) {
   return { heapIdx: 0, removeCount: 1 };
 }
 
-// AI cho Misère Nim
-// Chiến lược: giống Normal nhưng đảo ngược khi chỉ còn các đống size <= 1
+// AI cho Misère Nim (chơi tối ưu tuyệt đối)
 export function getBestMoveMisere(heaps) {
   const nonEmpty = heaps.filter((h) => h > 0);
   const nimSum = calculateNimSum(heaps);
@@ -34,16 +40,8 @@ export function getBestMoveMisere(heaps) {
   if (allSingleOrEmpty) {
     // Muốn để lại số lẻ đống có 1 viên → nếu hiện tại số đống lẻ thì lấy 1 đi
     // để đối thủ phải lấy viên cuối
-    const countOnes = nonEmpty.length;
-    if (countOnes % 2 === 1) {
-      // Lấy 1 viên đi để còn số chẵn đống
-      const idx = heaps.findIndex((h) => h > 0);
-      return { heapIdx: idx, removeCount: 1 };
-    } else {
-      // Đang chẵn — bất kỳ nước nào cũng thua, lấy 1 đi
-      const idx = heaps.findIndex((h) => h > 0);
-      return { heapIdx: idx, removeCount: 1 };
-    }
+    const idx = heaps.findIndex((h) => h > 0);
+    return { heapIdx: idx, removeCount: 1 };
   }
 
   // Còn ít nhất 1 đống > 1 — dùng chiến lược Nim Sum như normal
@@ -71,7 +69,7 @@ export function getBestMoveMisere(heaps) {
           // Tốt — đối thủ sẽ phải lấy viên cuối
           return { heapIdx: i, removeCount: heaps[i] - target };
         }
-        // Không tốt — thử cách khác
+        // Không tốt cho nước này — thử heap khác
         continue;
       }
 
@@ -79,7 +77,24 @@ export function getBestMoveMisere(heaps) {
     }
   }
 
-  // Fallback
+  // Fallback — không heap nào cho nim-sum=0 mà tránh được all-ones-lẻ.
+  // Xảy ra khi vị trí hiện tại đã là thế thua (đối thủ chơi đúng từ đầu):
+  // không có nước nào cứu được nữa, đơn giản lấy 1 viên từ đống lớn nhất.
   const maxIdx = heaps.indexOf(Math.max(...heaps));
   return { heapIdx: maxIdx, removeCount: 1 };
+}
+
+/**
+ * Wrapper theo difficulty. "grandmaster" = luôn chơi tối ưu.
+ * "casual" = có xác suất (35%) đi ngẫu nhiên thay vì nước tối ưu,
+ * để người chơi bình thường có cơ hội thắng.
+ */
+export function getAIMove(heaps, { variant = "normal", difficulty = "grandmaster" } = {}) {
+  const optimal = variant === "misere" ? getBestMoveMisere(heaps) : getBestMove(heaps);
+
+  if (difficulty === "casual" && Math.random() < 0.35) {
+    return randomValidMove(heaps);
+  }
+
+  return optimal;
 }

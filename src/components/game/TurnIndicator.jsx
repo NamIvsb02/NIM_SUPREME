@@ -31,6 +31,7 @@ export default function TurnIndicator({ currentPlayer, phase, winner, isPvP, var
           style={{
             background: "rgba(204,147,124,0.2)",
             color: "var(--color-on-tertiary-container)",
+            padding: 5,
           }}
         >
           Misère — Last stone loses

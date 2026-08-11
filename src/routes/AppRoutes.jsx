@@ -7,6 +7,7 @@ import GameSetup from "../pages/GameSetup";
 import History from "../pages/History";
 import Resume from "../pages/Resume";
 import Settings from "../pages/Settings";
+import Achievements from "../pages/Achievements";
 
 export default function AppRoutes() {
   return (
@@ -18,6 +19,7 @@ export default function AppRoutes() {
       <Route path="/history" element={<History />} />
       <Route path="/resume" element={<Resume />} />
       <Route path="/settings" element={<Settings />} />
+      <Route path="/achievements" element={<Achievements />} />
     </Routes>
   );
 }

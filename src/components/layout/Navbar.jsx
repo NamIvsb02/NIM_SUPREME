@@ -76,13 +76,20 @@ export default function Navbar() {
         </Button>
 
         {/* Settings — navigate đến /settings */}
-        <Button onClick={() => navigate("/settings")} className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }}>
+        <Button onClick={() => navigate("/settings")} className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }} title="Cài đặt">
           <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
             settings
           </span>
         </Button>
 
-        <Button className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }}>
+        {/* Achievements — navigate đến /achievements */}
+        <Button onClick={() => navigate("/achievements")} className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }} title="Thành tựu">
+          <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
+            military_tech
+          </span>
+        </Button>
+
+        <Button className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }} title="Trợ giúp">
           <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
             help_outline
           </span>

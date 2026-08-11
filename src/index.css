@@ -2,7 +2,7 @@
 
 @theme {
   /* Colors */
-  --color-background: #fbf9f4;
+  /* --color-background: rgba(251, 249, 244, 0.8); */
   --color-on-background: #1b1c19;
   --color-surface: #fbf9f4;
   --color-surface-bright: #fbf9f4;
@@ -84,9 +84,28 @@ body,
 #root {
   height: 100%;
   font-family: "Plus Jakarta Sans", sans-serif;
-  background-color: var(--color-background);
   color: var(--color-on-background);
   -webkit-font-smoothing: antialiased;
+}
+
+body {
+  position: relative;
+  background-color: var(--color-background); /* màu dự phòng nếu ảnh chưa load kịp */
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  background-image: linear-gradient(rgba(251, 249, 244, 0.8), rgba(251, 249, 244, 0.8)), url("./assets/images/nhathon.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
 }
 
 /* Selection */
@@ -269,4 +288,8 @@ html.dark body,
 html.dark #root {
   background-color: var(--color-background);
   color: var(--color-on-background);
+}
+
+html.dark body {
+  background-image: none;
 }

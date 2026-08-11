@@ -136,6 +136,7 @@ export default function GameSetup() {
                   style={{
                     background: settings.difficulty === "grandmaster" ? "rgba(204,147,124,0.2)" : "rgba(139,168,136,0.15)",
                     color: settings.difficulty === "grandmaster" ? "var(--color-on-tertiary-container)" : "var(--color-primary)",
+                    padding: "5px 10px",
                   }}
                 >
                   {settings.difficulty === "grandmaster" ? "Grandmaster" : "Casual"}

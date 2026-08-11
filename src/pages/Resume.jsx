@@ -69,6 +69,9 @@ export default function Resume() {
       state: {
         heaps: save.heaps,
         mode: save.gameMode,
+        variant: save.gameVariant,
+        currentPlayer: save.currentPlayer,
+        rawHistory: save.rawHistory,
         saveId: save.id,
       },
     });

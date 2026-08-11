@@ -1,16 +1,16 @@
 import { useState, useCallback } from "react";
 import { GAME_PHASES, PLAYERS, GAME_MODES, GAME_VARIANTS, AI_DELAY } from "../constants/game";
-import { getBestMove, getBestMoveMisere } from "../utils/nimAI";
+import { getAIMove as getAIMoveByDifficulty } from "../utils/nimAI";
 
-export function useNimGame(initialHeaps = [3, 5, 7], mode = GAME_MODES.AI, variant = GAME_VARIANTS.NORMAL) {
+export function useNimGame(initialHeaps = [3, 5, 7], mode = GAME_MODES.AI, variant = GAME_VARIANTS.NORMAL, resumeState = null, difficulty = "grandmaster") {
   const [heaps, setHeaps] = useState([...initialHeaps]);
   const [selectedHeap, setSelectedHeap] = useState(null);
   const [selectedStones, setSelectedStones] = useState(new Set());
-  const [currentPlayer, setCurrentPlayer] = useState(mode === GAME_MODES.PVP ? PLAYERS.PLAYER_1 : PLAYERS.PLAYER);
+  const [currentPlayer, setCurrentPlayer] = useState(resumeState?.currentPlayer ?? (mode === GAME_MODES.PVP ? PLAYERS.PLAYER_1 : PLAYERS.PLAYER));
   const [phase, setPhase] = useState(GAME_PHASES.PLAYING);
   const [winner, setWinner] = useState(null);
   const [lastMove, setLastMove] = useState(null);
-  const [history, setHistory] = useState([]);
+  const [history, setHistory] = useState(resumeState?.history ?? []);
   const [gameMode] = useState(mode);
   const [gameVariant] = useState(variant);
 
@@ -37,9 +37,12 @@ export function useNimGame(initialHeaps = [3, 5, 7], mode = GAME_MODES.AI, varia
 
   const getAIMove = useCallback(
     (h) => {
-      return gameVariant === GAME_VARIANTS.MISERE ? getBestMoveMisere(h) : getBestMove(h);
+      return getAIMoveByDifficulty(h, {
+        variant: gameVariant === GAME_VARIANTS.MISERE ? "misere" : "normal",
+        difficulty,
+      });
     },
-    [gameVariant],
+    [gameVariant, difficulty],
   );
 
   const toggleStone = useCallback(
@@ -127,22 +130,25 @@ export function useNimGame(initialHeaps = [3, 5, 7], mode = GAME_MODES.AI, varia
     setHistory(prevHistory);
     setSelectedHeap(null);
     setSelectedStones(new Set());
-    setCurrentPlayer(gameMode === GAME_MODES.PVP ? PLAYERS.PLAYER_1 : PLAYERS.PLAYER);
+    // Người tới lượt tiếp theo chính là người đã đi nước `prevState`
+    // (vì prevState.heaps là board TRƯỚC khi prevState.player đi).
+    // Không hardcode PLAYER/PLAYER_1 — parity của history không phải lúc nào cũng chẵn/lẻ như nhau.
+    setCurrentPlayer(prevState.player);
     setPhase(GAME_PHASES.PLAYING);
     setWinner(null);
     setLastMove(null);
-  }, [history, phase, gameMode]);
+  }, [history, phase]);
 
   const restart = useCallback(() => {
     setHeaps([...initialHeaps]);
     setSelectedHeap(null);
     setSelectedStones(new Set());
-    setCurrentPlayer(gameMode === GAME_MODES.PVP ? PLAYERS.PLAYER_1 : PLAYERS.PLAYER);
+    setCurrentPlayer(mode === GAME_MODES.PVP ? PLAYERS.PLAYER_1 : PLAYERS.PLAYER);
     setPhase(GAME_PHASES.PLAYING);
     setWinner(null);
     setLastMove(null);
     setHistory([]);
-  }, [initialHeaps, gameMode]);
+  }, [initialHeaps, mode]);
 
   return {
     heaps,

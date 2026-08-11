@@ -1,17 +1,19 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import Button from "../common/Button";
 import { PLAYERS } from "../../constants/game";
+import { useAchievementsContext } from "../../context/AchievementsContext";
 
 const navItems = [
   { icon: "videogame_asset", label: "Current Game", path: "/game" },
   { icon: "leaderboard", label: "History", path: "/history" },
-  { icon: "settings", label: "Settings", path: "#" },
+  { icon: "settings", label: "Settings", path: "/settings" },
   { icon: "help", label: "Help", path: "#" },
 ];
 
 export default function Sidebar({ timer, difficulty = "Grandmaster", onRestart, canUndo, onUndo, isPvP = false, currentPlayer, history = [] }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { equippedTitle } = useAchievementsContext();
 
   const isGamePage = location.pathname === "/game";
   const recentMoves = history.slice(-3).reverse();
@@ -23,9 +25,12 @@ export default function Sidebar({ timer, difficulty = "Grandmaster", onRestart, 
     return "You";
   };
 
+  // Badge danh hiệu chỉ hiện cho người chơi chính (Player solo vs AI, hoặc Player 1 trong PvP local)
+  const showTitleBadge = !isPvP || currentPlayer === PLAYERS.PLAYER_1;
+
   return (
     <aside
-      className="fixed left-4 top-24 bottom-6 w-70 p-4 rounded-2xl flex flex-col justify-between z-40"
+      className="fixed left-4 top-24 bottom-6 w-72 p-4 rounded-2xl flex flex-col justify-between z-40"
       style={{
         background: "var(--color-surface-container-lowest)",
         border: "1px solid rgba(195,200,191,0.2)",
@@ -36,40 +41,28 @@ export default function Sidebar({ timer, difficulty = "Grandmaster", onRestart, 
       {/* Top section */}
       <div className="flex flex-col overflow-hidden gap-3" style={{ padding: "10px 16px" }}>
         <div>
-          <h2 className="text-2xl font-semibold" style={{ color: "var(--color-on-surface)" }}>
+          <h2 className="text-2xl font-semibold" style={{ color: "var(--color-on-surface)", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
             {isPvP ? (currentPlayer === PLAYERS.PLAYER_1 ? "Player 1 Turn" : "Player 2 Turn") : "Player Turn"}
+            {equippedTitle && showTitleBadge && (
+              <span
+                style={{
+                  fontSize: "11px",
+                  fontWeight: 700,
+                  padding: "3px 10px",
+                  borderRadius: "999px",
+                  background: "rgba(139,168,136,0.18)",
+                  color: "var(--color-primary)",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {equippedTitle}
+              </span>
+            )}
           </h2>
           <p className="text-sm mt-1" style={{ color: "var(--color-on-surface-variant)", opacity: 0.7 }}>
             Your move, Strategist
           </p>
         </div>
-
-        {/* PvP Score — chỉ hiện trong game PvP */}
-        {isGamePage && isPvP && (
-          <div className="flex flex-col gap-2 mt-2">
-            {[PLAYERS.PLAYER_1, PLAYERS.PLAYER_2].map((p) => {
-              const wins = history.filter((h) => h.player === p).length;
-              const isActive = currentPlayer === p;
-              return (
-                <div
-                  key={p}
-                  className="p-3 rounded-xl flex justify-between items-center"
-                  style={{
-                    background: isActive ? "var(--color-secondary-container)" : "var(--color-surface-container)",
-                    border: isActive ? "1px solid rgba(79,97,104,0.3)" : "1px solid transparent",
-                  }}
-                >
-                  <span className="text-sm font-semibold" style={{ color: "var(--color-on-surface)" }}>
-                    {playerLabel(p)}
-                  </span>
-                  <span className="text-xl font-bold" style={{ color: "var(--color-primary)" }}>
-                    {String(wins).padStart(2, "0")}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        )}
 
         {/* Nav */}
         <nav className="flex flex-col gap-1 mt-2">
@@ -154,9 +147,8 @@ export default function Sidebar({ timer, difficulty = "Grandmaster", onRestart, 
             <Button variant="primary" onClick={onRestart}>
               Restart Match
             </Button>
-            <Button onClick={() => navigate("/game-setup")} className="w-full py-3 rounded-full text-sm font-semibold flex items-center justify-center gap-2" variant="danger">
-              <span className="material-symbols-outlined text-lg">tune</span>
-              Change Setup
+            <Button onClick={() => navigate("/")} className="w-full py-3 rounded-full text-sm font-semibold flex items-center justify-center gap-2" variant="danger">
+              Back to home
             </Button>
           </>
         ) : (
