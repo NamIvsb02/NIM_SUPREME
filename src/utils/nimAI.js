@@ -2,6 +2,67 @@ export function calculateNimSum(heaps) {
   return heaps.reduce((xor, h) => xor ^ h, 0);
 }
 
+// AI cho Normal Nim — đúng theo mã giả mục 3.3.1
+export function getBestMove(heaps) {
+  const S = calculateNimSum(heaps);
+
+  if (S === 0) {
+    // Trạng thái thua — lấy 1 viên từ đống không rỗng đầu tiên
+    for (let i = 0; i < heaps.length; i++) {
+      if (heaps[i] > 0) {
+        return { heapIdx: i, removeCount: 1 };
+      }
+    }
+    return { heapIdx: 0, removeCount: 0 };
+  }
+
+  // Trạng thái thắng
+  for (let i = 0; i < heaps.length; i++) {
+    const T = heaps[i] ^ S;
+    if (T < heaps[i]) {
+      const rc = heaps[i] - T;
+      return { heapIdx: i, removeCount: rc };
+    }
+  }
+
+  return { heapIdx: 0, removeCount: 1 };
+}
+
+// AI cho Misère Nim — đúng theo mã giả mục 3.3.2 (thay hoàn toàn logic cũ, tối ưu tuyệt đối)
+export function getBestMoveMisere(heaps) {
+  const countG1 = heaps.filter((h) => h > 1).length;
+
+  if (countG1 > 1) {
+    // Trường hợp 1 — còn ≥2 đống >1 viên: chơi như Nim chuẩn
+    return getBestMove(heaps);
+  }
+
+  if (countG1 === 1) {
+    // Trường hợp 2 — chỉ còn đúng 1 đống >1 viên
+    const k = heaps.filter((h) => h === 1).length;
+    const targetIdx = heaps.findIndex((h) => h > 1);
+    let rc;
+    if (k % 2 === 0) {
+      rc = heaps[targetIdx] - 1; // chừa lại 1 viên để số đống-1-viên thành số lẻ
+    } else {
+      rc = heaps[targetIdx]; // bốc hết đống đó
+    }
+    return { heapIdx: targetIdx, removeCount: rc };
+  }
+
+  // Trường hợp 3 — countG1 = 0, mọi đống chỉ còn 0 hoặc 1 viên
+  for (let i = 0; i < heaps.length; i++) {
+    if (heaps[i] > 0) {
+      return { heapIdx: i, removeCount: 1 };
+    }
+  }
+  return { heapIdx: 0, removeCount: 0 };
+}
+
+/**
+ * Wrapper theo difficulty. "grandmaster" = luôn chơi tối ưu.
+ * "casual" = có xác suất (35%) đi ngẫu nhiên thay vì nước tối ưu.
+ */
 function randomValidMove(heaps) {
   const validIdx = heaps.map((h, i) => i).filter((i) => heaps[i] > 0);
   const heapIdx = validIdx[Math.floor(Math.random() * validIdx.length)];
@@ -9,86 +70,6 @@ function randomValidMove(heaps) {
   return { heapIdx, removeCount };
 }
 
-// AI cho Normal Nim (chơi tối ưu tuyệt đối — dùng cho difficulty "grandmaster")
-export function getBestMove(heaps) {
-  const nimSum = calculateNimSum(heaps);
-
-  if (nimSum === 0) {
-    // Thua thế — lấy 1 viên từ đống lớn nhất
-    const maxIdx = heaps.indexOf(Math.max(...heaps));
-    return { heapIdx: maxIdx, removeCount: 1 };
-  }
-
-  for (let i = 0; i < heaps.length; i++) {
-    const target = heaps[i] ^ nimSum;
-    if (target < heaps[i]) {
-      return { heapIdx: i, removeCount: heaps[i] - target };
-    }
-  }
-
-  return { heapIdx: 0, removeCount: 1 };
-}
-
-// AI cho Misère Nim (chơi tối ưu tuyệt đối)
-export function getBestMoveMisere(heaps) {
-  const nonEmpty = heaps.filter((h) => h > 0);
-  const nimSum = calculateNimSum(heaps);
-
-  // Nếu tất cả đống còn lại đều <= 1
-  const allSingleOrEmpty = nonEmpty.every((h) => h <= 1);
-
-  if (allSingleOrEmpty) {
-    // Muốn để lại số lẻ đống có 1 viên → nếu hiện tại số đống lẻ thì lấy 1 đi
-    // để đối thủ phải lấy viên cuối
-    const idx = heaps.findIndex((h) => h > 0);
-    return { heapIdx: idx, removeCount: 1 };
-  }
-
-  // Còn ít nhất 1 đống > 1 — dùng chiến lược Nim Sum như normal
-  // nhưng đảo mục tiêu cuối: muốn nim-sum = 0 nhưng để lại số lẻ đống size 1
-  if (nimSum === 0) {
-    // Thua thế — lấy 1 viên từ đống lớn nhất
-    const maxIdx = heaps.indexOf(Math.max(...heaps));
-    return { heapIdx: maxIdx, removeCount: 1 };
-  }
-
-  for (let i = 0; i < heaps.length; i++) {
-    const target = heaps[i] ^ nimSum;
-    if (target < heaps[i]) {
-      // Kiểm tra sau nước này có rơi vào trạng thái all-ones không
-      const newHeaps = [...heaps];
-      newHeaps[i] = target;
-      const newNonEmpty = newHeaps.filter((h) => h > 0);
-      const newAllSingle = newNonEmpty.every((h) => h <= 1);
-
-      if (newAllSingle) {
-        // Nếu rơi vào all-ones, muốn để lại số chẵn đống cho đối thủ
-        // (để đối thủ bị kẹt lấy viên cuối)
-        const countOnes = newNonEmpty.length;
-        if (countOnes % 2 === 0) {
-          // Tốt — đối thủ sẽ phải lấy viên cuối
-          return { heapIdx: i, removeCount: heaps[i] - target };
-        }
-        // Không tốt cho nước này — thử heap khác
-        continue;
-      }
-
-      return { heapIdx: i, removeCount: heaps[i] - target };
-    }
-  }
-
-  // Fallback — không heap nào cho nim-sum=0 mà tránh được all-ones-lẻ.
-  // Xảy ra khi vị trí hiện tại đã là thế thua (đối thủ chơi đúng từ đầu):
-  // không có nước nào cứu được nữa, đơn giản lấy 1 viên từ đống lớn nhất.
-  const maxIdx = heaps.indexOf(Math.max(...heaps));
-  return { heapIdx: maxIdx, removeCount: 1 };
-}
-
-/**
- * Wrapper theo difficulty. "grandmaster" = luôn chơi tối ưu.
- * "casual" = có xác suất (35%) đi ngẫu nhiên thay vì nước tối ưu,
- * để người chơi bình thường có cơ hội thắng.
- */
 export function getAIMove(heaps, { variant = "normal", difficulty = "grandmaster" } = {}) {
   const optimal = variant === "misere" ? getBestMoveMisere(heaps) : getBestMove(heaps);
 

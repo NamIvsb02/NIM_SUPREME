@@ -1,4 +1,9 @@
 const { app, BrowserWindow } = require("electron");
+const path = require("path");
+const fs = require("fs");
+
+const distIndexPath = path.join(__dirname, "dist", "index.html");
+const isProdBuild = fs.existsSync(distIndexPath);
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -17,9 +22,12 @@ function createWindow() {
     },
   });
 
-  win.loadURL("http://localhost:5173");
-
-  win.webContents.openDevTools();
+  if (isProdBuild) {
+    win.loadFile(distIndexPath);
+  } else {
+    win.loadURL("http://localhost:5173");
+    win.webContents.openDevTools();
+  }
 }
 
 app.whenReady().then(() => {

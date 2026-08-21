@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
+import { HashRouter } from "react-router-dom";
+import { LanguageProvider } from "./context/LanguageContext";
 import { MatchHistoryProvider } from "./context/MatchHistoryContext";
 import { SavedGamesProvider } from "./context/SavedGamesContext";
 import { MusicProvider } from "./context/MusicContext";
@@ -11,18 +12,20 @@ import "./index.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BrowserRouter>
-      <SettingsProvider>
-        <AchievementsProvider>
-          <MatchHistoryProvider>
-            <SavedGamesProvider>
-              <MusicProvider>
-                <AppRoutes />
-              </MusicProvider>
-            </SavedGamesProvider>
-          </MatchHistoryProvider>
-        </AchievementsProvider>
-      </SettingsProvider>
-    </BrowserRouter>
+    <HashRouter>
+      <LanguageProvider>
+        <SettingsProvider>
+          <AchievementsProvider>
+            <MatchHistoryProvider>
+              <SavedGamesProvider>
+                <MusicProvider>
+                  <AppRoutes />
+                </MusicProvider>
+              </SavedGamesProvider>
+            </MatchHistoryProvider>
+          </AchievementsProvider>
+        </SettingsProvider>
+      </LanguageProvider>
+    </HashRouter>
   </StrictMode>,
 );

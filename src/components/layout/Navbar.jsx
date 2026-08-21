@@ -2,16 +2,18 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import Button from "../common/Button";
 import "../../assets/animation.css";
 import { useMusicContext } from "../../context/MusicContext";
+import { useLanguageContext } from "../../context/LanguageContext";
 import logo from "../../assets/images/ChatGPT_Image_16_45_27_27_thg_5__2026-removebg-preview.png";
 
 export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { playing, toggle } = useMusicContext();
+  const { t } = useLanguageContext();
 
   const navItems = [
-    { label: "Rules", path: "/rules" },
-    { label: "Home", path: "/" },
+    { label: t("nav_rules"), path: "/rules" },
+    { label: t("nav_home"), path: "/" },
   ];
 
   return (
@@ -21,10 +23,10 @@ export default function Navbar() {
         left: "64px",
         right: "64px",
         width: "calc(100% - 128px)",
-        background: "rgba(251,249,244,0.85)",
+        background: "var(--color-panel-bg)",
         backdropFilter: "blur(24px)",
         WebkitBackdropFilter: "blur(24px)",
-        borderColor: "rgba(195,200,191,0.25)",
+        borderColor: "var(--color-panel-border)",
         boxShadow: "0 12px 32px rgba(0,0,0,0.04)",
         display: "grid",
         gridTemplateColumns: "1fr auto 1fr",
@@ -68,28 +70,28 @@ export default function Navbar() {
             color: playing ? "var(--color-primary)" : "var(--color-on-surface-variant)",
             background: "transparent",
           }}
-          title={playing ? "Tắt nhạc" : "Bật nhạc"}
+          title={playing ? t("nav_mute") : t("nav_unmute")}
         >
           <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
             {playing ? "volume_up" : "volume_off"}
           </span>
         </Button>
 
-        {/* Settings — navigate đến /settings */}
-        <Button onClick={() => navigate("/settings")} className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }} title="Cài đặt">
+        {/* Settings — navigate to /settings */}
+        <Button onClick={() => navigate("/settings")} className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }} title={t("nav_settings")}>
           <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
             settings
           </span>
         </Button>
 
-        {/* Achievements — navigate đến /achievements */}
-        <Button onClick={() => navigate("/achievements")} className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }} title="Thành tựu">
+        {/* Achievements — navigate to /achievements */}
+        <Button onClick={() => navigate("/achievements")} className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }} title={t("nav_achievements")}>
           <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
-            military_tech
+            emoji_events
           </span>
         </Button>
 
-        <Button className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }} title="Trợ giúp">
+        <Button className="p-2 rounded-full animation-rotate" style={{ color: "var(--color-primary)" }} title={t("nav_help")}>
           <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
             help_outline
           </span>

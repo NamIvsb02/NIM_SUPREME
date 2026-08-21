@@ -2,27 +2,31 @@ import { useNavigate, useLocation } from "react-router-dom";
 import Button from "../common/Button";
 import { PLAYERS } from "../../constants/game";
 import { useAchievementsContext } from "../../context/AchievementsContext";
+import { useLanguageContext } from "../../context/LanguageContext";
 
-const navItems = [
-  { icon: "videogame_asset", label: "Current Game", path: "/game" },
-  { icon: "leaderboard", label: "History", path: "/history" },
-  { icon: "settings", label: "Settings", path: "/settings" },
-  { icon: "help", label: "Help", path: "#" },
-];
-
-export default function Sidebar({ timer, difficulty = "Grandmaster", onRestart, canUndo, onUndo, isPvP = false, currentPlayer, history = [] }) {
+export default function Sidebar({ timer, difficulty, onRestart, canUndo, onUndo, isPvP = false, currentPlayer, history = [] }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { equippedTitle } = useAchievementsContext();
+  const { t } = useLanguageContext();
+
+  const resolvedDifficulty = difficulty ?? t("gameplay_grandmaster");
+
+  const navItems = [
+    { icon: "videogame_asset", label: t("nav_currentgame"), path: "/game" },
+    { icon: "leaderboard", label: t("nav_history"), path: "/history" },
+    { icon: "settings", label: t("nav_settings"), path: "/settings" },
+    { icon: "help", label: t("nav_help"), path: "#" },
+  ];
 
   const isGamePage = location.pathname === "/game";
   const recentMoves = history.slice(-3).reverse();
 
   const playerLabel = (p) => {
-    if (p === PLAYERS.PLAYER_1) return "Player 1";
-    if (p === PLAYERS.PLAYER_2) return "Player 2";
-    if (p === PLAYERS.AI) return "AI";
-    return "You";
+    if (p === PLAYERS.PLAYER_1) return t("player_label_p1");
+    if (p === PLAYERS.PLAYER_2) return t("player_label_p2");
+    if (p === PLAYERS.AI) return t("player_label_ai");
+    return t("player_label_you");
   };
 
   // Badge danh hiệu chỉ hiện cho người chơi chính (Player solo vs AI, hoặc Player 1 trong PvP local)
@@ -42,7 +46,7 @@ export default function Sidebar({ timer, difficulty = "Grandmaster", onRestart, 
       <div className="flex flex-col overflow-hidden gap-3" style={{ padding: "10px 16px" }}>
         <div>
           <h2 className="text-2xl font-semibold" style={{ color: "var(--color-on-surface)", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-            {isPvP ? (currentPlayer === PLAYERS.PLAYER_1 ? "Player 1 Turn" : "Player 2 Turn") : "Player Turn"}
+            {isPvP ? (currentPlayer === PLAYERS.PLAYER_1 ? t("sidebar_player1turn") : t("sidebar_player2turn")) : t("sidebar_playerturn")}
             {equippedTitle && showTitleBadge && (
               <span
                 style={{
@@ -60,7 +64,7 @@ export default function Sidebar({ timer, difficulty = "Grandmaster", onRestart, 
             )}
           </h2>
           <p className="text-sm mt-1" style={{ color: "var(--color-on-surface-variant)", opacity: 0.7 }}>
-            Your move, Strategist
+            {t("sidebar_tagline")}
           </p>
         </div>
 
@@ -90,7 +94,7 @@ export default function Sidebar({ timer, difficulty = "Grandmaster", onRestart, 
           <div className="mt-2 flex flex-col gap-2 px-1">
             <div className="rounded-xl text-center" style={{ background: "var(--color-surface-container)" }}>
               <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-on-surface-variant)", padding: "4px 0" }}>
-                Time Elapsed
+                {t("sidebar_timeelapsed")}
               </p>
               <p className="text-xl font-semibold" style={{ color: "var(--color-primary)" }}>
                 {timer}
@@ -100,10 +104,10 @@ export default function Sidebar({ timer, difficulty = "Grandmaster", onRestart, 
             {!isPvP && (
               <div className="rounded-xl" style={{ background: "var(--color-surface-container)", padding: "5px", textAlign: "center" }}>
                 <p className="font-semibold uppercase tracking-widest mb-1" style={{ color: "var(--color-on-surface-variant)", fontSize: 15 }}>
-                  Difficulty
+                  {t("sidebar_difficulty")}
                 </p>
                 <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold" style={{ background: "rgba(204,147,124,0.2)", color: "var(--color-on-tertiary-container)" }}>
-                  {difficulty}
+                  {resolvedDifficulty}
                 </span>
               </div>
             )}
@@ -112,14 +116,15 @@ export default function Sidebar({ timer, difficulty = "Grandmaster", onRestart, 
             {recentMoves.length > 0 && (
               <div style={{ background: "var(--color-surface-container)", textAlign: "center", padding: 10, borderRadius: 30 }}>
                 <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: "var(--color-on-surface-variant)" }}>
-                  Recent Moves
+                  {t("sidebar_recentmoves")}
                 </p>
                 <div className="flex flex-col gap-1">
                   {recentMoves.map((move, i) => (
                     <div key={i} className="flex justify-between text-xs" style={{ color: "var(--color-on-surface-variant)", margin: "0 20px" }}>
                       <span>{playerLabel(move.player)}</span>
                       <span className="font-semibold" style={{ color: "var(--color-on-surface)" }}>
-                        -{move.count ?? "?"} H{(move.heapIdx ?? 0) + 1}
+                        -{move.count ?? "?"} {t("sidebar_heap_abbr")}
+                        {(move.heapIdx ?? 0) + 1}
                       </span>
                     </div>
                   ))}
@@ -141,14 +146,14 @@ export default function Sidebar({ timer, difficulty = "Grandmaster", onRestart, 
                 style={{ background: "var(--color-surface-container)", color: "var(--color-on-surface-variant)" }}
               >
                 <span className="material-symbols-outlined text-lg">undo</span>
-                Undo Move
+                {t("sidebar_undo")}
               </Button>
             )}
             <Button variant="primary" onClick={onRestart}>
-              Restart Match
+              {t("sidebar_restart")}
             </Button>
             <Button onClick={() => navigate("/")} className="w-full py-3 rounded-full text-sm font-semibold flex items-center justify-center gap-2" variant="danger">
-              Back to home
+              {t("sidebar_backhome")}
             </Button>
           </>
         ) : (
@@ -158,7 +163,7 @@ export default function Sidebar({ timer, difficulty = "Grandmaster", onRestart, 
             style={{ background: "var(--color-primary)", color: "white" }}
           >
             <span className="material-symbols-outlined text-lg">home</span>
-            Back to Home
+            {t("sidebar_backhome")}
           </Button>
         )}
       </div>

@@ -1,9 +1,17 @@
 import Navbar from "../components/layout/Navbar";
 import BackgroundEffects from "../components/layout/BackgroundEffects";
 import Button from "../components/common/Button";
-import { rules, proTip } from "../data/rules";
+import { useLanguageContext } from "../context/LanguageContext";
 
 export default function Rules() {
+  const { t } = useLanguageContext();
+
+  const rules = [
+    { id: 1, title: t("rule1_title"), description: t("rule1_desc") },
+    { id: 2, title: t("rule2_title"), description: t("rule2_desc") },
+    { id: 3, title: t("rule3_title"), description: t("rule3_desc") },
+  ];
+
   return (
     <main className="min-h-screen" style={{ background: "var(--color-background)" }}>
       <BackgroundEffects />
@@ -16,7 +24,7 @@ export default function Rules() {
             <div className="md:col-span-5 flex flex-col gap-6">
               <div
                 className="rounded-2xl p-8 flex flex-col items-center justify-center relative overflow-hidden"
-                style={{ background: "rgba(255,255,255,0.8)", border: "1px solid rgba(0,0,0,0.05)", minHeight: "280px" }}
+                style={{ background: "var(--color-panel-bg)", border: "1px solid var(--color-panel-border)", minHeight: "280px" }}
               >
                 <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(#4a6549 1px, transparent 1px)", backgroundSize: "20px 20px" }} />
                 <div className="flex flex-col gap-4 z-10">
@@ -34,27 +42,27 @@ export default function Rules() {
                   </div>
                 </div>
                 <p className="mt-8 text-sm font-semibold z-10" style={{ color: "var(--color-on-surface-variant)" }}>
-                  Simple. Strategic. Final.
+                  {t("rules_tagline")}
                 </p>
               </div>
 
               <div className="rounded-2xl" style={{ background: "rgba(210,230,237,0.3)", border: "1px solid rgba(195,200,191,0.15)", padding: "15px 10px 15px 10px" }}>
                 <h3 className="text-xl font-semibold mb-2" style={{ color: "var(--color-on-secondary-container)" }}>
-                  Pro Tip
+                  {t("protip_label")}
                 </h3>
-                <p style={{ color: "var(--color-on-surface-variant)", lineHeight: 1.6 }}>{proTip}</p>
+                <p style={{ color: "var(--color-on-surface-variant)", lineHeight: 1.6 }}>{t("protip_text")}</p>
               </div>
             </div>
 
             {/* Cột phải */}
             <div className="md:col-span-7 ">
-              <div className="rounded-2xl" style={{ background: "rgba(255,255,255,0.8)", border: "1px solid rgba(0,0,0,0.05)", padding: "20px", margin: "0 0 5px 0" }}>
+              <div className="rounded-2xl" style={{ background: "var(--color-panel-bg)", border: "1px solid var(--color-panel-border)", padding: "20px", margin: "0 0 5px 0" }}>
                 <div className="mb-8">
                   <span className="inline-block rounded-full text-xs font-semibold mb-4" style={{ background: "rgba(139,168,136,0.15)", color: "var(--color-primary)", padding: "7px" }}>
-                    GUIDE
+                    {t("rules_badge")}
                   </span>
                   <h1 className="text-5xl font-bold tracking-tight" style={{ color: "var(--color-on-surface)", margin: "0 0 15px 0" }}>
-                    How to Play
+                    {t("rules_title")}
                   </h1>
                 </div>
 
@@ -77,7 +85,7 @@ export default function Rules() {
                 <div style={{ marginTop: "20px" }}>
                   <Button to="/" variant="primary" className="flex items-center w-2/9">
                     <span className="font-bold text-center" style={{ padding: "25px 12px" }}>
-                      Back to Menu
+                      {t("rules_back")}
                     </span>
                   </Button>
                 </div>
@@ -85,10 +93,10 @@ export default function Rules() {
 
               <div className="grid grid-cols-2 gap-4 mt-4">
                 {[
-                  { icon: "group", label: "2 Players" },
-                  { icon: "schedule", label: "5–10 Mins" },
+                  { icon: "group", label: t("rules_players") },
+                  { icon: "schedule", label: t("rules_duration") },
                 ].map(({ icon, label }) => (
-                  <div key={label} className="rounded-2xl p-6 text-center" style={{ background: "rgba(255,255,255,0.8)", border: "1px solid rgba(0,0,0,0.05)" }}>
+                  <div key={label} className="rounded-2xl p-6 text-center" style={{ background: "var(--color-panel-bg)", border: "1px solid var(--color-panel-border)" }}>
                     <span className="material-symbols-outlined block mb-2" style={{ fontSize: "32px", color: "var(--color-secondary)" }}>
                       {icon}
                     </span>

@@ -1,18 +1,21 @@
 import { GAME_PHASES, PLAYERS, GAME_VARIANTS } from "../../constants/game";
+import { useLanguageContext } from "../../context/LanguageContext";
 
 export default function TurnIndicator({ currentPlayer, phase, winner, isPvP, variant }) {
+  const { t } = useLanguageContext();
+
   const getText = () => {
     if (phase === GAME_PHASES.GAMEOVER) {
       if (isPvP) {
-        return winner === PLAYERS.PLAYER_1 ? "🎉 Player 1 Wins!" : "🎉 Player 2 Wins!";
+        return winner === PLAYERS.PLAYER_1 ? t("turn_p1wins") : t("turn_p2wins");
       }
-      return winner === PLAYERS.PLAYER ? "🎉 You Win!" : "AI Wins";
+      return winner === PLAYERS.PLAYER ? t("turn_youwin") : t("turn_aiwins");
     }
-    if (phase === GAME_PHASES.THINKING) return "AI Thinking...";
+    if (phase === GAME_PHASES.THINKING) return t("turn_aithinking");
     if (isPvP) {
-      return currentPlayer === PLAYERS.PLAYER_1 ? "Player 1 Turn" : "Player 2 Turn";
+      return currentPlayer === PLAYERS.PLAYER_1 ? t("sidebar_player1turn") : t("sidebar_player2turn");
     }
-    return "Your Turn";
+    return t("turn_yourturn");
   };
 
   const getDotColor = () => {
@@ -34,16 +37,16 @@ export default function TurnIndicator({ currentPlayer, phase, winner, isPvP, var
             padding: 5,
           }}
         >
-          Misère — Last stone loses
+          {t("turn_misere_badge")}
         </span>
       )}
 
       <div
         className="flex items-center gap-3 px-8 py-4 rounded-full border"
         style={{
-          background: "rgba(255,255,255,0.85)",
+          background: "var(--color-panel-bg)",
           backdropFilter: "blur(16px)",
-          borderColor: "rgba(255,255,255,0.7)",
+          borderColor: "var(--color-panel-border)",
           boxShadow: "0 4px 16px rgba(0,0,0,0.06)",
         }}
       >

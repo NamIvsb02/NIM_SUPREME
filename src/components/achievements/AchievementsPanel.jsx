@@ -1,10 +1,13 @@
 import { ACHIEVEMENTS, STONE_SKINS } from "../../constants/achievements";
 import { useAchievementsContext } from "../../context/AchievementsContext";
+import { useLanguageContext } from "../../context/LanguageContext";
 
 export default function AchievementsPanel() {
   const { totalWins, effectiveWins, nextAchievement, isTitleUnlocked, isSkinUnlocked, equippedTitleId, equippedSkinId, equipTitle, equipSkin } = useAchievementsContext();
+  const { t } = useLanguageContext();
 
   const progressPct = nextAchievement ? Math.min(100, Math.round((effectiveWins / nextAchievement.winsRequired) * 100)) : 100;
+  const remaining = nextAchievement ? Math.max(0, nextAchievement.winsRequired - effectiveWins) : 0;
 
   return (
     <section className="w-full max-w-3xl" style={{ margin: "40px auto 0", padding: "0 16px" }}>
@@ -21,15 +24,15 @@ export default function AchievementsPanel() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "10px", flexWrap: "wrap", gap: "8px" }}>
           <div>
             <h2 className="text-xl font-bold" style={{ color: "var(--color-on-surface)" }}>
-              Achievements
+              {t("ach_title")}
             </h2>
             <p className="text-xs" style={{ color: "var(--color-on-surface-variant)" }}>
-              Total wins: <b style={{ color: "var(--color-primary)" }}>{totalWins}</b>
+              {t("ach_totalwins")} <b style={{ color: "var(--color-primary)" }}>{totalWins}</b>
             </p>
           </div>
           {nextAchievement && (
             <p className="text-xs" style={{ color: "var(--color-on-surface-variant)" }}>
-              {Math.max(0, nextAchievement.winsRequired - effectiveWins)} more win{Math.max(0, nextAchievement.winsRequired - effectiveWins) !== 1 ? "s" : ""} to unlock "{nextAchievement.title}"
+              {remaining} {t("ach_remaining")} "{t(nextAchievement.titleKey)}"
             </p>
           )}
         </div>
@@ -39,7 +42,7 @@ export default function AchievementsPanel() {
 
         {/* Titles */}
         <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-on-surface-variant)", marginBottom: "10px" }}>
-          Titles
+          {t("ach_titles")}
         </p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3" style={{ marginBottom: "24px" }}>
           {ACHIEVEMENTS.map((a) => {
@@ -64,9 +67,11 @@ export default function AchievementsPanel() {
                   {unlocked ? a.icon : "lock"}
                 </span>
                 <p className="text-xs font-semibold" style={{ marginTop: "4px", color: "var(--color-on-surface)" }}>
-                  {a.title}
+                  {t(a.titleKey)}
                 </p>
-                <p style={{ fontSize: "10px", color: "var(--color-on-surface-variant)" }}>{a.winsRequired} wins</p>
+                <p style={{ fontSize: "10px", color: "var(--color-on-surface-variant)" }}>
+                  {a.winsRequired} {t("ach_wins")}
+                </p>
               </button>
             );
           })}
@@ -74,7 +79,7 @@ export default function AchievementsPanel() {
 
         {/* Skins */}
         <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-on-surface-variant)", marginBottom: "10px" }}>
-          Stone Skins
+          {t("ach_skins")}
         </p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {STONE_SKINS.map((s) => {
@@ -109,9 +114,9 @@ export default function AchievementsPanel() {
                   }}
                 />
                 <p className="text-xs font-semibold" style={{ marginTop: "6px", color: "var(--color-on-surface)" }}>
-                  {unlocked ? s.name : "?"}
+                  {unlocked ? t(s.nameKey) : "?"}
                 </p>
-                <p style={{ fontSize: "10px", color: "var(--color-on-surface-variant)" }}>{unlocked ? (equipped ? "Equipped" : "Select") : `${s.winsRequired} wins`}</p>
+                <p style={{ fontSize: "10px", color: "var(--color-on-surface-variant)" }}>{unlocked ? (equipped ? t("ach_equipped") : t("ach_select")) : `${s.winsRequired} ${t("ach_wins")}`}</p>
               </button>
             );
           })}

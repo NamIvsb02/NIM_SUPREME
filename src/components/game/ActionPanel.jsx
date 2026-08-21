@@ -1,6 +1,11 @@
 import Button from "../common/Button";
+import { useLanguageContext } from "../../context/LanguageContext";
 
 export default function ActionPanel({ selectedCount, onConfirm, disabled, onExit, hint }) {
+  const { t } = useLanguageContext();
+
+  const stoneWord = (n) => (n === 1 ? t("action_stone") : t("action_stones"));
+
   return (
     <div className="fixed bottom-8 left-72 right-0 flex items-center justify-between px-10">
       {/* Hint — bên trái */}
@@ -22,11 +27,14 @@ export default function ActionPanel({ selectedCount, onConfirm, disabled, onExit
               lightbulb
             </span>
             <p className="text-sm font-semibold" style={{ color: "var(--color-on-surface)", whiteSpace: "nowrap" }}>
-              Remove{" "}
+              {t("action_hint_remove")}{" "}
               <span style={{ color: "var(--color-primary)" }}>
-                {hint.removeCount} stone{hint.removeCount !== 1 ? "s" : ""}
+                {hint.removeCount} {stoneWord(hint.removeCount)}
               </span>{" "}
-              from <span style={{ color: "var(--color-primary)" }}>Heap {hint.heapIdx + 1}</span>
+              {t("action_hint_from")}{" "}
+              <span style={{ color: "var(--color-primary)" }}>
+                {t("action_hint_heap")} {hint.heapIdx + 1}
+              </span>
             </p>
           </div>
         ) : (
@@ -56,7 +64,7 @@ export default function ActionPanel({ selectedCount, onConfirm, disabled, onExit
           disabled={selectedCount === 0 || disabled}
         >
           <span className="font-bold text-base" style={{ padding: "0 20px" }}>
-            Remove {selectedCount} Stone{selectedCount !== 1 ? "s" : ""}
+            {t("action_remove")} {selectedCount} {stoneWord(selectedCount)}
           </span>
           <span className="material-symbols-outlined text-lg" style={{ margin: "0 10px 0 -25px" }}>
             delete
@@ -78,7 +86,7 @@ export default function ActionPanel({ selectedCount, onConfirm, disabled, onExit
         }}
       >
         <span className="material-symbols-outlined text-lg">logout</span>
-        Exit Game
+        {t("action_exit")}
       </Button>
     </div>
   );

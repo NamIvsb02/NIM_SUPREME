@@ -4,14 +4,17 @@ import Sidebar from "../components/layout/Sidebar";
 import BackgroundEffects from "../components/layout/BackgroundEffects";
 import { useTimer } from "../hooks/useTimer";
 import { useSavedGamesContext } from "../context/SavedGamesContext";
+import { useLanguageContext } from "../context/LanguageContext";
 
-function MoveHistory({ moves = [] }) {
+function MoveHistory({ moves = [], t }) {
   return (
     <div style={{ marginBottom: "16px", flex: 1 }}>
       {/* Recent moves */}
       {moves.length > 0 && (
         <>
-          <p style={{ fontSize: "11px", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--color-on-surface-variant)", marginBottom: "6px" }}>Recent Moves</p>
+          <p style={{ fontSize: "11px", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--color-on-surface-variant)", marginBottom: "6px" }}>
+            {t("resume_recentmoves")}
+          </p>
           <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
             {moves
               .slice(-3)
@@ -34,7 +37,7 @@ function MoveHistory({ moves = [] }) {
                     <span style={{ fontSize: "12px", fontWeight: 600, color: i === 0 ? "var(--color-on-surface)" : "var(--color-on-surface-variant)" }}>{move.player}</span>
                   </div>
                   <span style={{ fontSize: "12px", fontWeight: 700, color: i === 0 ? "var(--color-primary)" : "var(--color-on-surface-variant)" }}>
-                    {move.heapIdx != null ? `-${move.count} from Heap ${move.heapIdx + 1}` : "—"}
+                    {move.heapIdx != null ? `-${move.count} ${t("action_hint_from")} ${t("action_hint_heap")} ${move.heapIdx + 1}` : "—"}
                   </span>
                 </div>
               ))}
@@ -42,27 +45,28 @@ function MoveHistory({ moves = [] }) {
         </>
       )}
 
-      {moves.length === 0 && <p style={{ fontSize: "12px", color: "var(--color-on-surface-variant)", fontStyle: "italic" }}>No moves yet.</p>}
+      {moves.length === 0 && <p style={{ fontSize: "12px", color: "var(--color-on-surface-variant)", fontStyle: "italic" }}>{t("resume_nomoves")}</p>}
     </div>
   );
 }
 
-function timeAgoLabel(savedAt) {
+function timeAgoLabel(savedAt, t) {
   if (!savedAt) return "";
   const diff = Date.now() - savedAt;
   const mins = Math.floor(diff / 60000);
   const hours = Math.floor(diff / 3600000);
   const days = Math.floor(diff / 86400000);
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins}m ago`;
-  if (hours < 24) return `${hours}h ago`;
-  return `${days}d ago`;
+  if (mins < 1) return t("time_justnow");
+  if (mins < 60) return t("time_min_ago").replace("{n}", mins);
+  if (hours < 24) return t("time_hour_ago").replace("{n}", hours);
+  return t("time_day_ago").replace("{n}", days);
 }
 
 export default function Resume() {
   const navigate = useNavigate();
   const timer = useTimer(false);
   const { saves, deleteSave } = useSavedGamesContext();
+  const { t } = useLanguageContext();
 
   const handleResume = (save) => {
     navigate("/game", {
@@ -87,26 +91,26 @@ export default function Resume() {
         <div style={{ maxWidth: "860px" }}>
           <header style={{ marginBottom: "32px" }}>
             <h1 className="text-3xl font-bold" style={{ color: "var(--color-on-surface)", marginBottom: "6px" }}>
-              Resume Game
+              {t("resume_title")}
             </h1>
             <p className="text-sm" style={{ color: "var(--color-on-surface-variant)" }}>
-              Select a previously saved match to pick up exactly where you left off.
+              {t("resume_subtitle")}
             </p>
           </header>
 
           {/* Empty state */}
           {saves.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "80px 40px", borderRadius: "16px", background: "rgba(255,255,255,0.6)", border: "1px solid rgba(195,200,191,0.2)" }}>
+            <div style={{ textAlign: "center", padding: "80px 40px", borderRadius: "16px", background: "var(--color-panel-bg)", border: "1px solid var(--color-panel-border)" }}>
               <span className="material-symbols-outlined" style={{ fontSize: "64px", color: "var(--color-outline)", display: "block", marginBottom: "16px" }}>
                 save
               </span>
-              <h2 style={{ fontSize: "20px", fontWeight: 700, color: "var(--color-on-surface)", marginBottom: "8px" }}>No saved games</h2>
-              <p style={{ fontSize: "14px", color: "var(--color-on-surface-variant)", marginBottom: "24px" }}>Exit a game in progress to save it here.</p>
+              <h2 style={{ fontSize: "20px", fontWeight: 700, color: "var(--color-on-surface)", marginBottom: "8px" }}>{t("resume_empty_title")}</h2>
+              <p style={{ fontSize: "14px", color: "var(--color-on-surface-variant)", marginBottom: "24px" }}>{t("resume_empty_desc")}</p>
               <button
                 onClick={() => navigate("/game-setup")}
                 style={{ padding: "12px 28px", borderRadius: "999px", fontWeight: 700, fontSize: "14px", background: "var(--color-primary)", color: "white", border: "none", cursor: "pointer" }}
               >
-                Start New Game
+                {t("resume_startnew")}
               </button>
             </div>
           ) : (
@@ -115,8 +119,8 @@ export default function Resume() {
                 <div
                   key={save.id}
                   style={{
-                    background: "rgba(255,255,255,0.85)",
-                    border: "1px solid rgba(195,200,191,0.2)",
+                    background: "var(--color-panel-bg)",
+                    border: "1px solid var(--color-panel-border)",
                     boxShadow: "0 4px 16px rgba(0,0,0,0.04)",
                     borderRadius: "16px",
                     padding: "20px",
@@ -142,14 +146,17 @@ export default function Resume() {
                       >
                         {save.mode}
                       </span>
-                      <h3 style={{ fontSize: "19px", fontWeight: 700, color: "var(--color-on-surface)", marginTop: "4px" }}>Match #{String(save.id).slice(-4)}</h3>
+                      <h3 style={{ fontSize: "19px", fontWeight: 700, color: "var(--color-on-surface)", marginTop: "4px" }}>
+                        {t("resume_match_prefix")}
+                        {String(save.id).slice(-4)}
+                      </h3>
                     </div>
-                    <span style={{ fontSize: "11px", color: "var(--color-on-surface-variant)" }}>{timeAgoLabel(save.savedAt)}</span>
+                    <span style={{ fontSize: "11px", color: "var(--color-on-surface-variant)" }}>{timeAgoLabel(save.savedAt, t)}</span>
                   </div>
 
-                  <MoveHistory moves={save.moves} currentHeaps={save.heaps} />
+                  <MoveHistory moves={save.moves} currentHeaps={save.heaps} t={t} />
 
-                  <div style={{ height: "1px", background: "rgba(195,200,191,0.2)", marginBottom: "14px" }} />
+                  <div style={{ height: "1px", background: "var(--color-panel-border)", marginBottom: "14px" }} />
 
                   <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
                     <button
@@ -170,7 +177,7 @@ export default function Resume() {
                       onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-2px)")}
                       onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
                     >
-                      Resume
+                      {t("resume_resume")}
                     </button>
                     <button
                       onClick={() => deleteSave(save.id)}
@@ -178,7 +185,7 @@ export default function Resume() {
                         width: "42px",
                         height: "42px",
                         borderRadius: "50%",
-                        border: "1px solid rgba(195,200,191,0.3)",
+                        border: "1px solid var(--color-panel-border)",
                         background: "transparent",
                         color: "var(--color-on-surface-variant)",
                         cursor: "pointer",
@@ -196,7 +203,7 @@ export default function Resume() {
                       onMouseLeave={(e) => {
                         e.currentTarget.style.background = "transparent";
                         e.currentTarget.style.color = "var(--color-on-surface-variant)";
-                        e.currentTarget.style.borderColor = "rgba(195,200,191,0.3)";
+                        e.currentTarget.style.borderColor = "var(--color-panel-border)";
                       }}
                     >
                       <span className="material-symbols-outlined" style={{ fontSize: "17px" }}>
@@ -212,7 +219,7 @@ export default function Resume() {
                 onClick={() => navigate("/game-setup")}
                 style={{
                   borderRadius: "16px",
-                  border: "2px dashed rgba(195,200,191,0.5)",
+                  border: "2px dashed var(--color-panel-border)",
                   background: "transparent",
                   display: "flex",
                   flexDirection: "column",
@@ -242,8 +249,8 @@ export default function Resume() {
                     add
                   </span>
                 </div>
-                <span style={{ fontSize: "18px", fontWeight: 700, color: "var(--color-on-surface)", marginBottom: "6px" }}>Start New Game</span>
-                <span style={{ fontSize: "13px", color: "var(--color-on-surface-variant)", textAlign: "center" }}>Challenge the standard or play vs AI</span>
+                <span style={{ fontSize: "18px", fontWeight: 700, color: "var(--color-on-surface)", marginBottom: "6px" }}>{t("resume_newgame_title")}</span>
+                <span style={{ fontSize: "13px", color: "var(--color-on-surface-variant)", textAlign: "center" }}>{t("resume_newgame_desc")}</span>
               </button>
             </div>
           )}
