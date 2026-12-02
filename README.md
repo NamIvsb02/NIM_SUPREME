@@ -96,12 +96,6 @@ src/
 
 ---
 
-# Tác giả
-
-Phát triển bởi Nam Panther.
-
----
-
 # Giấy phép
 
 Dự án được thực hiện nhằm mục đích học tập và phát triển kỹ năng cá nhân.
